@@ -1,0 +1,10 @@
+rep github https://gist.github.com/fabrizzio-gz/d2e880615be13489ec3c18d3cae21648
+cours https://cours.univ-perp.fr/course/view.php?id=2215
+
+- jeu carcassonne :
+  - jouer en ligne https://fr.boardgamearena.com/gamepanel?game=carcassonne
+  - règles moodle https://media.play-in.com/pdf/rules_games/carcassonne_jeu_de_base_-_nouvelle_edition_regles_fr.pdf
+- apprendre github  https://gist.github.com/fabrizzio-gz/d2e880615be13489ec3c18d3cae21648 https://git-scm.com/book/fr/v2/Les-bases-de-Git-D%C3%A9marrer-un-d%C3%A9p%C3%B4t-Git
+diviser en plusieurs fichier https://gist.github.com/fabrizzio-gz/d2e880615be13489ec3c18d3cae21648
+
+github dans vscode https://code.visualstudio.com/docs/sourcecontrol/github
