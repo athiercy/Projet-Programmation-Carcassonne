@@ -58,7 +58,7 @@
   - Chaque ville incomplète rapporte 1 point / tuile + 1 point / blason
   - Chaque abbaye incomplète rapporte 1 point + 1 point / tuile adjacente
   - A la fin du tour du joueur qui place la dernière tuile
-  - Le vainqueur est le joueur ayant marqué le plus de points[
+  - Le vainqueur est le joueur ayant marqué le plus de points
 
 <br>
 <br>
