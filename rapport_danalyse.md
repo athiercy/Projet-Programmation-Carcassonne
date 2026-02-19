@@ -2,13 +2,15 @@
 *Projet de programmation - Jeu Carcassonne - VELIA Christine et THIERCY Ariane*
 
 ## Sommaire
-1. [Analyse des besoins et faisabilité](#analyse-des-besoins-et-faisabilité)
-2. [Spécifications](#spécifications)
+1. [Définition du projet](#définition-du-projet)
+2. [Analyse des besoins et faisabilité](#analyse-des-besoins-et-faisabilité)
+    1. [Règles du jeu](#règles-du-jeu)
+3. [Spécifications](#spécifications)
     1. [Cahier des charges fonctionnels](#cahier-des-charges-fonctionnels)
-3. [Conception architecturale](#conception-architecturale)
+4. [Conception architecturale](#conception-architecturale)
     1. [Cahier des charges techniques](#cahier-des-charges-techniques)
     2. [Liste des composants du programme](#liste-des-composants-du-programme)
-4. [Conception détaillé](#conception-détaillée)
+5. [Conception détaillée](#conception-détaillée)
     1. [Méthode d'implémentation des composants](#méthode-dimplémentation-des-composants)
 
 <br>
@@ -16,10 +18,71 @@
 <br>
 <br>
 
-## Analyse des besoins et faisabilité
-### Définition du problème
+## Définition du projet
+L'objectif de ce projet est de reproduire le jeu Carcassonne. Il sera créer avec le language C. Pour le faire, on commence par faire les étapes partant de l'analyse des besoins jusqu'à la conception détaillée.
 
-* \[....\]
+<br>
+<br>
+<br>
+<br>
+
+## Analyse des besoins et faisabilité 
+
+### Règles du jeu
+#### Contenu de la boite
+- plateau de score
+- 5*8 (40) meeples (jaune, rouge, vert, bleu, noir), aussi appellés partisans
+- 5*1 abbés (non implémenté)
+- 84 tuiles
+  - 12 rivières (non implémenté, verso foncé)
+  - 1 tuile de départ (verso foncé)
+
+#### Configuration de départ
+- Tuile de départ placé au centre
+- Plusieurs piles, face cachée (pour faciliter l'accès aux tuiles, pas une par joueur)
+- plateau de score (à disposer au bord). Placer un meeple de chaque sur la case 0.
+- Réserve personnelle de chaque joueur
+  - 7 meeples d’une couleur au choix (jaune, rouge, vert, bleu, noir) \[je pense 8 meeples dans la version web]
+    - > Conseil : toujours garder au moins un meeple dans la réserve
+- Le premier joueur est au choix, puis la partie se déroule en sens horaire.
+
+#### Réalisation des actions lors d’un tour
+- Placement d’une tuile
+  - Possibilité de changer l’orientation de la tuile (rotation vers la droite ou la gauche)
+  - > Contrainte : la tuile doit continuer l’illustration de la ou les tuiles déjà placées
+  - Si il n’est pas possible de placer la tuile, remettre la tuile dans la boite et en piocher une nouvelle
+- Pose d’un meeple sur la tuile (optionnel)
+  - Choix de placement : sur la ville, sur la route, sur l’abbaye
+  - Nomination des meeples selon les tuiles :
+    - Voleur = sur une route
+    - Chevalier = dans une ville
+    - Moine = dans une abbaye
+  - > Contrainte : un meeple ne peut être placé que s’il n’y a pas d’autre meeple sur la route ou dans la ville
+
+#### Évaluation d’une zone
+- un joueur peut gagner des points quand il possède au moins 1 meeple dans la structure
+- Complétée lorsque:
+  - Route : extrémités reliées à un village,une ville ou une abbaye, ou formant une boucle.
+  - Ville : entourée de murs et sans trous
+  - Abbaye : entourée de 8 tuiles
+- Gains de points par tuile
+  - Route : 1 pt
+  - Ville : 2pt + 2pt par blason
+  - Abbaye : 1pt pour l’abbaye + 1 pt par voisin (9pts)
+  - Plusieurs meeples dans une même zone
+    - Cas plusieurs joueurs impliqués dans l’évaluation d’une même zone complétée : la totalité des points est attribuée au joueur qui possède le plus de meeples dans cette zone (route ou ville)
+    - Cas plusieurs joueurs possèdent le même nombre de meeples dans une telle zone : chacun de ces joueurs marque la totalité des points
+  - Après chaque évaluation, remettre le meeple avec lesquels des points ont été gagnés dans la réserve
+  - Avancer le meeple du plateau de score du nombre de points gagnés (si + de 50 pts, coucher le meeple)
+  - remettre en réserve les meeples (seulement ceux évalués) des tuiles complétées
+
+#### Fin de la partie
+- Évaluation finale (à la fin de la partie)
+- Chaque route incomplète rapporte 1 point / tuile
+- Chaque ville incomplète rapporte 1 point / tuile + 1 point / blason
+- Chaque abbaye incomplète rapporte 1 point + 1 point / tuile adjacente
+- A la fin du tour du joueur qui place la dernière tuile
+- Le vainqueur est le joueur ayant marqué le plus de points
 
 <br>
 <br>
@@ -171,11 +234,22 @@
     * Fonctions
       ```C
         void afficher_plateau() {
-          /* affiche le plateau */
+          /* 
+            Fonction: affiche le plateau
+            Paramètres:
+              [nom]: [type], le plateau
+          */
+        }
+
+
+        void mettre_a_jour_plateau() {
+          /* 
+            Fonction: met à jour le plateau
+            Paramètres:
+              [nom]: [type], le plateau
+          */
         }
       ```  
-      * void afficher\_plateau()  
-      * void mettre\_a\_jour\_plateau()  
     * Structures de données  
   * Tuile  
     * Fonctions  
