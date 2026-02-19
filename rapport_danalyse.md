@@ -84,6 +84,12 @@ L'objectif de ce projet est de reproduire le jeu Carcassonne. Il sera créer ave
 - A la fin du tour du joueur qui place la dernière tuile
 - Le vainqueur est le joueur ayant marqué le plus de points
 
+### Liste des besoins
+* Caractérisation d'une tuile (fichier -> tuiles.csv)
+  * Type de paysage dans chaque direction (Nord, Est, Sud, Ouest, Centre)
+* Caractérisation d'un plateau
+  * \[...\]
+
 <br>
 <br>
 <br>
