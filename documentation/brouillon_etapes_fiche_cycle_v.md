@@ -1,4 +1,3 @@
-<<<<<<< HEAD:brouillon_etapes_fiche_cycle_v.md
 # Règles du jeu
 
 - ### Contenu de la boite
@@ -128,6 +127,7 @@
 		```
 	- Fonctions
 	- etc… 
+
 =======
 # Règles du jeu
 
@@ -258,4 +258,3 @@
 		```
 	- Fonctions
 	- etc… 
->>>>>>> cours_jeudi_29_01:documentation/brouillon_etapes_fiche_cycle_v.md
