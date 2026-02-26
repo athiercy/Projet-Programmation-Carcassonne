@@ -1,0 +1,14 @@
+Analyse : compréhension du jeu, cahier des charges aka besoins du client (si modifs le noter dans le rapport)
+implémentation :
+code source : interface graphique non obligatoire
+oral :
+cascade : code → tests plusieurs étapes par machin : on passe au suivant sans revenir en arrière (dla merd)
+ou v : on descend puis on monte → tests en parallèle → celui appliqué
+agile : 
+github
+makefile. 
+Réfléchir. Organiser. Réduire.Travailler. Obtenir. Conquérir
+faire un fichier dédié aux commentaires ou truc
+
+
+Le cahier des charges techniques précise les moyens à utiliser pour atteindre un résultat souhaité. À l'inverse, le cahier des charges fonctionnel se concentre sur les résultats attendus sans imposer de solutions. Les deux documents ont des objectifs bien distincts. 
