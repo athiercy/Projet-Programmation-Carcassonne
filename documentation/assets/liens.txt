@@ -1,0 +1,19 @@
+rep github https://gist.github.com/fabrizzio-gz/d2e880615be13489ec3c18d3cae21648
+cours https://cours.univ-perp.fr/course/view.php?id=2215
+
+- jeu carcassonne :
+  - jouer en ligne https://fr.boardgamearena.com/gamepanel?game=carcassonne
+  - règles moodle https://media.play-in.com/pdf/rules_games/carcassonne_jeu_de_base_-_nouvelle_edition_regles_fr.pdf
+- apprendre github  https://gist.github.com/fabrizzio-gz/d2e880615be13489ec3c18d3cae21648 https://git-scm.com/book/fr/v2/Les-bases-de-Git-D%C3%A9marrer-un-d%C3%A9p%C3%B4t-Git
+diviser en plusieurs fichier https://gist.github.com/fabrizzio-gz/d2e880615be13489ec3c18d3cae21648
+
+github dans vscode https://code.visualstudio.com/docs/sourcecontrol/github
+vocab github https://docs.github.com/fr/get-started/learning-about-github/github-glossary#pull
+
+raylib (version sur linux 5.5-linux-amd, la plus récente):   
+https://raysan5.itch.io/raylib
+https://www.raylib.com/examples.html
+https://github.com/raysan5/raylib
+                                                                  
+
+brouillon_etapes_fiche_cycle_v.md sur google doc pour colab en direct https://docs.google.com/document/d/1hsC6zSmPUY-NTjNNwR9669yHxosmlwgka7P0QIF7Kig/edit?tab=t.0#heading=h.vg3zftbwk21p
