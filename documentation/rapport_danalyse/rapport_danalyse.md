@@ -202,24 +202,24 @@
     * <ins>1ère étape</ins> : *chargement du fichier .csv*.  
     * <ins>2e étape</ins> : *créer la pioche*. Créer un tableau 1D et affecter à chaque case i, une tuile du fichier chargé en parcourant ce tableau.
     * <ins>3e étape</ins> : *initialisation du plateau*. Le plateau est une matrice étendue dynamiquement, initialement de taille 1\*1 avec seulement la tuile de départ, puis étendue selon les placements des joueurs en allouant une nouvelle matrice.  
-    * <ins>4e étape</ins> : *initialisation de la réserve de meeples*. L’entier représentant le nombre de meeples dans la réserve est initialement fixé à 7\.
+    * <ins>4e étape</ins> : *initialisation des joueurs*. Deux structures `joueur 1` et `joueur 2` sont créées. Le score est initialisé à 0 et le nombre de meeples dans la réserve est initialement fixé à 7.
     * <ins>5e étape</ins> : *choix de la couleur du meeple*. Récupérer la valeur saisie par l'utilisateur.  
   * **Piocher une tuile dans la pioche et l’afficher :** il y a 1 étape lors de cette action.  
     * <ins>1ère étape</ins> : *génération d’une tuile aléatoire*. Générer un nombre aléatoire puis sélectionner la tuile à la case d’indice de ce nombre dans la pioche. Pour remettre cette tuile dans la pioche, on génère une nouvelle tuile au hasard.  
-  * **Affichage de la configuration de départ (image 1):** il y a 4 étapes lors de cette action.  
+  * **Affichage de la configuration de départ (image 1) :** il y a 4 étapes lors de cette action.  
     * <ins>1ère étape</ins> : *affichage de la 1ère ligne.* Afficher une ligne composée des noms des joueurs et des points gagnés.  
     * <ins>2e étape</ins> : *affichage de la réserve de meeples.*   
     * <ins>3e étape</ins> : *affichage de la tuile*. La tuile est un carré de 3\*3 caractères, encadrée par des \_ et |. Chaque emplacement est représenté dans sa direction respective par une des lettres ci dessous:    
       * R \= route, A \= abbaye, V \= ville, v \= village, P \= pré, B \= blason.  
     * <ins>4e étape</ins> : *affichage du plateau*. Le plateau est un rectangle de nombre de tuiles en ligne x nombre de tuiles en colonne. Pour chaque case (i, j) du plateau, afficher la tuile. Si toutes les directions d’une tuile (i, j) sont à NULL, ne pas afficher la tuile. Possibilité de se déplacer sur le plateau en cliquant sur une de ses lettres :   
       * n \= nord, e \= est, s \= sud, o \= ouest.  
-  * **Décider de l’action du joueur (image 1\) :** il y a 3 choix lors de cette action.  
+  * **Décider de l’action du joueur \(image 1\) :** il y a 3 choix lors de cette action.  
     * <ins>1er choix</ins> : *Le joueur rentre 1* *: afficher l’aide.*  
     * <ins>2e choix</ins> : Le joueur rentre 2 : *orientation de la tuile*. Faire une rotation dans le sens horaire des directions de la tuile concernée.  
     * <ins>3e choix</ins> : *Le joueur rentre 3 : placer la tuile*. Commencer le processus de placement de tuile.  
   * **Placer une tuile sur le plateau :** il y a 3 étapes lors de cette action.  
     * <ins>1ère étape</ins> : *lecture des coordonnées*. L’utilisateur rentre au clavier les coordonnées (i,j) qui correspondent à l’emplacement où il veut placer la tuile.  
-    * <ins>2e étape</ins> : *vérification de la continuité de l’illustration*. \[expliquer comment savoir la continuité de l’illustration\]. Si la continuité n’est pas vérifiée,mettre un message d’erreur et renvoyer à “Décider de l’action du joueur”.  
+    * <ins>2e étape</ins> : *vérification de la continuité de l’illustration*. L'illustration est continue si tous les voisins directs de la tuile sont identiques (exemple: le nord de la tuile à placer est une ville, le sud de la tuile au-dessus est une ville, l'illustration est continue). À noter qu'un blason est une ville. Si la continuité n’est pas vérifiée, mettre un message d’erreur et renvoyer à « Décider de l’action du joueur ».  
     * <ins>3e étape</ins> : *mettre à jour le plateau*.  
   * **Poser un meeple sur une zone de la tuile :** il y 4 étapes lors de cette action.  
     * <ins>1ère étape</ins> : *proposer de placer un meeple*. Le joueur rentre 1 pour placer un meeple et 2 pour ne pas en placer.  
@@ -261,52 +261,53 @@
   #### Liste des composants du programme
   ##### Arborescence du projet
   ```
-  mon_projet/
-  |--- src/
-  |     |--- modele/
-  |     |       lecture_csv.c
-  |     |--- vue/
-  |     |       interface.c
-  |     |--- controleur/
-  |             actions_principales.c
-  |             actions_fonctionnement.c
-  |          jeu_carcassonne.c
-  |--- include/
-  |         lecture_csv.h  
-  |         elements_jeu.h  
-  |         interface.h  
-  |         actions_principales.h  
-  |         actions_fonctionnement.h
-  |--- bin/
-  |         jeu_carcassonne.exe
-  |--- obj/
-  |         lecture_csv.o  
-  |         elements_jeu.o 
-  |         interface.o  
-  |         actions_principales.o  
-  |         actions_fonctionnement.o
-  |         jeu_carcassonne.o
-  |--- lib/
-  |--- data/
-            tuiles.csv
-      Makefile
+  jeu_carcassonne/
+        |--- src/
+        |       |--- modele/
+        |       |       |--- lecture_csv.c
+        |       |--- vue/
+        |       |       |--- interface.c
+        |       |--- controleur/
+        |       |       |--- actions_principales.c
+        |       |       |--- actions_fonctionnement.c
+        |       |--- jeu_carcassonne.c
+        |--- include/
+        |       |--- lecture_csv.h
+        |       |--- elements_jeu.h
+        |       |--- interface.h
+        |       |--- actions_principales.h
+        |       |--- actions_fonctionnement.h
+        |--- bin/
+        |       |--- jeu_carcassonne.exe
+        |--- obj/
+        |       |--- lecture_csv.o
+        |       |--- elements_jeu.o
+        |       |--- interface.o
+        |       |--- actions_principales.o
+        |       |--- actions_fonctionnement.o
+        |       |--- jeu_carcassonne.o
+        |--- lib/
+        |--- data/
+        |       |--- tuiles.csv
+        |--- Makefile
   ```
 
   <br>
   <br>
 
   #### Description des fichiers
-  * Fichier « lecture\_csv »  
+  * Fichier « [lecture\_csv](#lecture_csvc) »  
     * Pour gérer l’ouverture du fichier des tuiles.  
-  * Fichier « elements\_jeu »  
+  * Fichier « [elements\_jeu](#elements_jeuh) »  
     * Ce fichier va regrouper toutes les structures de données représentant les éléments qui composent le jeu. Ces éléments sont le plateau, la tuile, le meeple, la pioche et la réserve de meeples.  
-  * Fichier « interface » 
+  * Fichier « [interface](#interfacec) » 
     * Ce fichier va regrouper toutes les fonctions permettant de manipuler l’interface visuelle du jeu. On retrouvera des fonctions telles que les affichages et les mises à jour.  
-  * Fichier « actions\_principales » 
+  * Fichier « [actions\_principales](#actions_principalesc) » 
     * Ce fichier va regrouper toutes les fonctions permettant à l’utilisateur d’effectuer des actions dans le jeu. On retrouvera des fonctions telles que le placement de tuile et la pose d’un meeple.  
-  * Fichier « actions\_fonctionnement » 
+  * Fichier « [actions\_fonctionnement](#actions_fonctionnementc) » 
     * Ce fichier va regrouper toutes les fonctions contribuant au fonctionnement du déroulement d’une partie et du programme. Ces fonctions peuvent servir à d’autres fonctions dans le programme.  
   * <ins>Fichier final</ins> : « jeu\_carcassonne.c »
+    * Contient le main().
 
 </div>
 
@@ -322,7 +323,7 @@
       ```C
       void charger_fichier_csv() {
           /*
-              Fonction : charge un fichier .csv
+              Fonction : charge un fichier .csv et initialise la pioche
               Paramètres :
                   filename : [char*] -> le nom du fichier
               Retour : rien
@@ -334,10 +335,21 @@
 
   #### elements\_jeu.h
   * Structures de données
+      * Joueur (2 par parite : joueur 1 et joueur 2)
+          ```C
+          struct joueur {
+            char couleur[1];
+            short reserve;
+            int score;
+            // couleur : J(aune), R(ouge), V(ert), B(leu), N(oir)
+            // reserve : un entier représentant le nombre de meeples dans la réserve, initialement 7
+            // score : nombre de points, initialement 0
+          };
+          ```
       * Meeple
           ```C
           struct meeple {
-              char couleur[100], emplacement[100];
+              char couleur[1], emplacement[10];
               // couleur : J(aune), R(ouge), V(ert), B(leu), N(oir)
               // emplacement : sa position sur une tuile
           };
@@ -347,19 +359,17 @@
           struct tuile {
               char D[5][10];
               struct meeple meeple;
+              int i, j;
               // D : directions d'une tuile
                 // 5 lignes pour les types de paysage de chaque direction N, E, S, O, C
                 // 10 colonnes pour la largeur des mots dans chaque direction N, E, S, O, C
               // meeple : le meeple placé sur cette tuile
+              // i, j : position sur le plateau
           };
           ``` 
       * Plateau
           ```C
           struct tuile **plateau;     // un tableau 2D de tuile
-          ```
-      * Réserve de meeples
-          ```C
-          short reserve;      // un entier représentant le nombre de meeple dans la réserve
           ```
       * Pioche
           ```C
@@ -377,19 +387,10 @@
               Paramètres :
                   plateau : [struct tuile**] -> le plateau
                   n : [int] -> la taille du plateau
+                  '''
+                    Il faut probablement ajouter des paramètres pour décider comment le déplacement de l’affichage se comporte (voir image 3), probablement quelque chose comme le point le plus en haut à gauche, la largeur et la hauteur. à voir pendant l’implémentation.
+                  '''
               Retour : rien  
-          */
-      }
-      ```
-
-      ```C
-      void mettre_a_jour_plateau() {
-          /* 
-              Fonction : met à jour le plateau
-              Paramètres :
-                  plateau : [struct tuile**] -> le plateau
-                  n : [int] -> la taille du plateau
-              Retour : rien
           */
       }
       ```
@@ -414,6 +415,16 @@
       void afficher_aide() {
           /* 
               Fonction : affiche les règles du jeu
+              Paramètres : aucun
+              Retour : rien
+          */
+      }
+      ```
+
+      ```C
+      void afficher_interface() {
+          /* 
+              Fonction : affiche l'interface complète : les joueurs et leurs scores, leurs réserves de meeple, la tuile à placer (selon dans quelle étape de la partie on se trouve, le plateau et les possibilités d'actions du joueur).
               Paramètres : aucun
               Retour : rien
           */
@@ -448,7 +459,7 @@
       ```C
       void evaluer() {
         /*
-          Fonction : réalise l'évaluation finale (avant la fin du jeu)
+          Fonction : réalise l'évaluation finale et affiche les scores ainsi que le gagnant
           Paramètres : aucun
           Retour : rien
         */
@@ -471,18 +482,20 @@
           Fonction : place une tuile sur le plateau
           Paramètres :
             tuile : [struct tuile] -> une tuile
+            plateau : [struct tuile**] -> le plateau
           Retour : rien
         */
       }
       ```
 
       ```C
-      void poser_meeple() {
+      int poser_meeple() {
         /*
           Fonction : pose un meeple sur le plateau
           Paramètres :
-            meeple : [struct meeple] -> un meeple
-          Retour : rien
+            meeple : [struct meeple] -> un meeple dont l'emplacement a été décidé par le joueur
+            tuile : [struct tuile] -> la tuile placée lors du tour
+          Retour : [int] -> 1 si meeple posé, 0 sinon
         */
       }
       ```
@@ -492,6 +505,17 @@
         /*
           Fonction : évalue une zone
           Paramètres : aucun
+          Retour : rien
+        */
+      }
+      ```
+
+      ```C
+      void tourner_tuile() {
+        /*
+          Fonction : change l'orientation d'une tuile (Nord devient Est, Est devient Sud, etc...)
+          Paramètres :
+            tuile : [struct tuile] -> une tuile
           Retour : rien
         */
       }
@@ -512,22 +536,10 @@
       ```
 
       ```C
-      void tourner_tuile() {
-        /*
-          Fonction : change l'orientation d'une tuile
-          Paramètres :
-            tuile : [struct tuile] -> une tuile
-          Retour : rien
-        */
-      }
-      ```
-
-      ```C
       int verifier_contuinite_illustration() {
         /*
           Fonction : vérifie si un tuile placée continue l'illustration d'une tuile déjà placée
           Paramètres :
-            tuile : [struct tuile] -> une tuile
             plateau : [struct tuile**] -> le plateau
           Retour : [int] -> 1 si oui, 0 sinon
         */
@@ -548,29 +560,21 @@
       int est_complete() {
         /*
           Fonction : vérifie si une zone est complète
-          Paramètres : [...]
+          Paramètres :
+            direction_emplacement : [int] -> une des directions de la tuile
+            tuile : [struct tuile] -> une tuile
+            plateau : [struct tuile**] -> le plateau
           Retour : [int] -> 1 si oui, 0 sinon 
         */
       }
       ```
 
       ```C
-      int route_complete() {}
-      ```
-      
-      ```C
-      int ville_complete() {}
-      ```
-      
-      ```C
-      int abbaye_complete() {}
-      ```
-
-      ```C
       void retirer_meeple() {
         /*
           Fonction : reprendre un meeple placée sur une tuile. 
-                     Mettre l’information meeple sur la tuile à NULL.  
+                     Mettre l’information meeple sur la tuile à NULL. 
+                     Ajouter un meeple dans la réserve du joueur concerné. 
           Paramètres : 
             tuile : [struct tuile] -> la tuile concernée  
           Retour : rien
@@ -582,12 +586,25 @@
       void ajouter_meeple() { 
         /*
           Fonction : ajouter un meeple sur une tuile. 
-                     Remplir les informations du meeple dans la tuile.  
+                     Remplir les informations du meeple dans la tuile. 
+                     Retirer un meeple dans la réserve du joueur concerné. 
           Paramètres :   
             tuile : [struct tuile] -> la tuile concernée 
             meeple : [struct meeple] -> le meeple à ajouter
           Retour : rien
         */
+      }
+      ```
+
+      ```C
+      void mettre_a_jour_plateau() {
+          /* 
+              Fonction : met à jour le plateau
+              Paramètres :
+                  plateau : [struct tuile**] -> le plateau
+                  n : [int] -> la taille du plateau
+              Retour : rien
+          */
       }
       ```
 
