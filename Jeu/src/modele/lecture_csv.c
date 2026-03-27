@@ -2,14 +2,16 @@
 #include <stdlib.h>
 #include <string.h>     // pour l'utilisation de strlen()
 #include <ctype.h>      // pour l'utlisation de toupper()
-#include "lecture_csv.h"
 #include "elements_jeu.h"
+#include "lecture_csv.h"
 
+
+struct tuile *pioche;
 
 // Fonction : charge un fichier .csv et initialise la pioche
 // Paramètres : le nom du fichier
 void charger_fichier_csv(char* nom) {
-    char *row;  // une ligne dans le fichier
+    char row[50];  // une ligne dans le fichier
     int col = 0;    // une colonne dans le fichier
     char dir[5][1] = {"", "", "", "", ""};  // pour stocker la première lettres de chaque paysage
 
@@ -17,7 +19,7 @@ void charger_fichier_csv(char* nom) {
     pioche = (Tuile*)malloc(72 * sizeof(Tuile));    // 72 tuiles dans la pioche
 
     for (int i = 0; i < 72; i++) {
-        fgets(row, 50, f);      // récupère la ligne i du fichier csv
+        fgets(row, 50, f);      // recupere la ligne i du fichier csv
         for (int j = 0; j < strlen(row)-1; j++) {   // parcours de la ligne lettre par lettre
             if (row[j] == ',') {    // la virgule signifie qu'on change de colonne
                 col++;
@@ -40,25 +42,4 @@ void charger_fichier_csv(char* nom) {
     }
 
     fclose(f);
-}
-
-
-void test_chargement_fichier() {
-    char *filename = "./../data/tuiles_base_simplifiees.csv";
-    charger_fichier_csv(filename);
-
-    for (int i = 0; i < 2; i++) {
-        printf("pioche[%d].%c : %c \n", i, 'N', pioche[i].N);
-        printf("pioche[%d].%c : %c \n", i, 'E', pioche[i].E);
-        printf("pioche[%d].%c : %c \n", i, 'S', pioche[i].S);
-        printf("pioche[%d].%c : %c \n", i, 'O', pioche[i].O);
-        printf("pioche[%d].%c : %c \n", i, 'C', pioche[i].C);
-        printf("------------------------------------------------ \n");
-    }
-}
-
-
-int main(void) {
-    test_chargement_fichier();
-    return 0;
 }
