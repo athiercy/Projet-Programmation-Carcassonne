@@ -1,9 +1,7 @@
-﻿#include "elements_jeu.h"
-
-
-#ifndef ACTIONS_PRINCIPALES
+﻿#ifndef ACTIONS_PRINCIPALES
 #define ACTIONS_PRINCIPALES
 
+#include "elements_jeu.h"
 
 // Déroulement de la partie
 void initialiser();

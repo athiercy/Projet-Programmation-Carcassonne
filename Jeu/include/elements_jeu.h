@@ -1,7 +1,13 @@
 ﻿#ifndef ELEMENTS_JEU
 #define ELEMENTS_JEU
 
+// Déclaration des structures
+typedef struct joueur Joueur;
+typedef struct meeple Meeple;
+typedef struct tuile Tuile;
 
+
+// Définition des structures
 typedef struct joueur {
     char couleur;   // la couleur du meeple
     short reserve;  // la réserve de meeple
@@ -23,8 +29,10 @@ typedef struct tuile {
 } Tuile;
 
 
-struct tuile **plateau;     // un tableau 2D de tuiles
-struct tuile *pioche;       // un tableau 1D de tuiles
+// Variables globales
+// extern = variables globales et accessibles pour tous les fichiers sources
+extern struct tuile **plateau;     // un tableau 2D de tuiles
+extern struct tuile *pioche;       // un tableau 1D de tuiles
 
 
 #endif
