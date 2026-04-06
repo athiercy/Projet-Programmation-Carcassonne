@@ -2,24 +2,34 @@
 #include <stdlib.h>
 #include "elements_jeu.h"
 #include "lecture_csv.h"
+#include "actions_fonctionnement.h"
 #include "actions_principales.h"
 
 
-struct tuile **plateau;
+/* -------------------- DECLARATION DES VARIABLES GLOABLES -------------------- */
+/* ---------------------------------------------------------------------------- */
 
-/* -------------------- DEROULEMENT DE LA PARTIE -------------------- */
-/* ------------------------------------------------------------------ */
+// Variables globales déclarées dans le fichier "elements_jeu.h" 
 
-// Fonction : initialise une partie
+struct joueur joueur_1;
+struct joueur joueur_2;
+
+
+/* ------------------------- DEROULEMENT DE LA PARTIE ------------------------- */
+/* ---------------------------------------------------------------------------- */
+
 void initialiser() {
     char *ftuiles = "./../data/tuiles_base_simplifiees.csv";
 
     charger_fichier_csv(ftuiles);      // chargement du fichier tuiles.csv
 
     // initialisation du plateau
-    plateau = (Tuile**)malloc(3 * sizeof(Tuile*));
-    for (int i = 0; i < 3; i++)
-        plateau[i] = (Tuile*)malloc(3 * sizeof(Tuile));
+    initialiser_plateau();
 
     // initialisation des 2 joueurs
+    printf("--> Joueur 1 : \n");
+    initialiser_joueur(&joueur_1);
+
+    printf("--> Joueur 2 : \n");
+    initialiser_joueur(&joueur_2);
 }

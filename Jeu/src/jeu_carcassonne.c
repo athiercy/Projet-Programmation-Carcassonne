@@ -1,12 +1,10 @@
 ﻿#include <stdio.h>
+#include <stdlib.h>
 #include "elements_jeu.h"
 #include "lecture_csv.h"
 #include "actions_principales.h"
 #include "actions_fonctionnement.h"
 
-/*
-    Pour l'instant je me sert de ce fichier pour effectuer des tests sur le fonctions crées.
-*/
 
 void test_chargement_fichier() {
     char *filename = "./../data/tuiles_base_simplifiees.csv";
@@ -25,11 +23,42 @@ void test_chargement_fichier() {
 
 void test_initialiser() {
     initialiser();
+
+    printf("plateau[1][1].%c : %c \n", 'N', plateau[1][1].N);
+    printf("plateau[1][1].%c : %c \n", 'E', plateau[1][1].E);
+    printf("plateau[1][1].%c : %c \n", 'S', plateau[1][1].S);
+    printf("plateau[1][1].%c : %c \n", 'O', plateau[1][1].O);
+    printf("plateau[1][1].%c : %c \n", 'C', plateau[1][1].C);
+    printf("\n");
+    printf("Joueur 1          |   Joueur 2 \n");
+    printf("Score : %d        |   Score : %d \n", joueur_1.score, joueur_2.score);
+    printf("Reserve : %d      |   Reserve : %d \n", joueur_1.reserve, joueur_2.reserve);
+    printf("Couleur : %c      |   Couleur : %c \n", joueur_1.couleur, joueur_2.couleur);
+}
+
+
+void test_continuite() {
+    Tuile test_tuile_1;
+    test_tuile_1.N = 'P';
+    test_tuile_1.E = 'P';
+    test_tuile_1.S = 'P';
+    test_tuile_1.O = 'P';
+    test_tuile_1.C = 'A';
+    test_tuile_1.i = 1;
+    test_tuile_1.j = 2;
+
+    int check_1 = verifier_continuite(test_tuile_1);    // erreur
+    printf("Check continuite : %d \n", check_1);
 }
 
 
 int main(void) {
-    test_chargement_fichier();
-    initialiser();
+    // test_chargement_fichier();
+    // printf("\n");
+    // printf("\n");
+    // test_initialiser();
+    // printf("\n");
+    // printf("\n");
+    test_continuite();
     return 0;
 }

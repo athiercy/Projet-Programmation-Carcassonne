@@ -1,7 +1,7 @@
-﻿#include "elements_jeu.h"
-
-#ifndef ACTIONS_FONCTIONNEMENT
+﻿#ifndef ACTIONS_FONCTIONNEMENT
 #define ACTIONS_FONCTIONNEMENT
+
+#include "elements_jeu.h"
 
 
 void initialiser_plateau();

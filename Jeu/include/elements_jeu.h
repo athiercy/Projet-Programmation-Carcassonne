@@ -33,6 +33,8 @@ typedef struct tuile {
 // extern = variables globales et accessibles pour tous les fichiers sources
 extern struct tuile **plateau;     // un tableau 2D de tuiles
 extern struct tuile *pioche;       // un tableau 1D de tuiles
+extern struct joueur joueur_1;
+extern struct joueur joueur_2;
 
 
 #endif
