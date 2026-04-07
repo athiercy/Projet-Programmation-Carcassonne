@@ -38,6 +38,8 @@ void test_initialiser() {
 
 
 void test_continuite() {
+    initialiser();  // pour initialiser le plateau puis l'utiliser
+
     Tuile test_tuile_1;
     test_tuile_1.N = 'P';
     test_tuile_1.E = 'P';
@@ -47,8 +49,20 @@ void test_continuite() {
     test_tuile_1.i = 1;
     test_tuile_1.j = 2;
 
-    int check_1 = verifier_continuite(test_tuile_1);    // erreur
-    printf("Check continuite : %d \n", check_1);
+    int check_1 = verifier_continuite(test_tuile_1);    // erreur -> 0
+    printf("Check continuite (erreur) : %d \n", check_1);
+
+    Tuile test_tuile_2;
+    test_tuile_2.N = 'V';
+    test_tuile_2.E = 'P';
+    test_tuile_2.S = 'P';
+    test_tuile_2.O = 'V';
+    test_tuile_2.C = 'V';
+    test_tuile_2.i = 1;
+    test_tuile_2.j = 2;
+
+    int check_2 = verifier_continuite(test_tuile_2);    // succes -> 1
+    printf("Check continuite (succes) : %d \n", check_2);
 }
 
 

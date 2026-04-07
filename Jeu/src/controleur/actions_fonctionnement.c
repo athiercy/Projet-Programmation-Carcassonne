@@ -53,46 +53,14 @@ int verifier_continuite(Tuile t) {
     int y = t.j;
 
     /*
-        Terminaison : lorsque qu'il n'y a plus de voisin directe
-            ou la direction d'une tuile i est différente de d' d'une tuile i (+-) 1
-        Récurrence : 
-            - Si la direction d'une tuile i est égale à d' d'une tuile i (+-) 1
-                -> appel de la fonction
-            - Sinon "terminaison"
-        Problème : il faut éviter de retourner sur une tuile déjà vérifiée
+        Je pense qu'en faite il faut surtout vérifier les 4 tuiles qui entourent une tuile i...
+        Il faut aussi vérifier que les indices soit dans les intervals du plateau...
     */
 
-    /*if (t.N == '\0' || t.E == '\0' || t.S == '\0' || t.O == '\0') {     // il n'y a plus de voisin directe
-        return 0;
-    }
-    
-    if (t.N == plateau[x-1][y].S) {
-        return verifier_continuite(plateau[x-1][y]);
-    } else if (t.E == plateau[x][y+1].O) {
-        return verifier_continuite(plateau[x][y+1]);
-    } else if (t.S == plateau[x+1][y].N) {
-        return verifier_continuite(plateau[x+1][y]);
-    } else if (t.O == plateau[x][y-1].E) {
-        return verifier_continuite(plateau[x][y-1]);
-    }*/
-
-    chk_continuite[x][y] = true;
-
-    if (t.N != plateau[x-1][y].S || t.E != plateau[x][y+1].O || t.S != plateau[x+1][y].N || t.O != plateau[x][y-1].E) {
-        return 0;
-    } else if (t.N == '\0' || t.E == '\0' || t.S == '\0' || t.O == '\0') {
-        return 0;
-    } else {
+    if (((t.N == plateau[x-1][y].S) || (plateau[x-1][y].S == '\0')) &&
+        ((t.E == plateau[x][y+1].O) || (plateau[x][y+1].O == '\0')) && 
+        ((t.S == plateau[x+1][y].N) || (plateau[x+1][y].N == '\0')) && 
+        ((t.O == plateau[x][y-1].E) || (plateau[x][y-1].E == '\0'))) {
         return 1;
-    }
-    
-    if (t.N == plateau[x-1][y].S && chk_continuite[x-1][y] == false) {
-        return verifier_continuite(plateau[x-1][y]);
-    } else if (t.E == plateau[x][y+1].O && chk_continuite[x][y+1] == false) {
-        return verifier_continuite(plateau[x][y+1]);
-    } else if (t.S == plateau[x+1][y].N && chk_continuite[x+1][y] == false) {
-        return verifier_continuite(plateau[x+1][y]);
-    } else if (t.O == plateau[x][y-1].E && chk_continuite[x][y-1] == false) {
-        return verifier_continuite(plateau[x][y-1]);
-    }
+    } else { return 0; }
 }
