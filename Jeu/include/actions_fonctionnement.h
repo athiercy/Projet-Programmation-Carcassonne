@@ -5,7 +5,8 @@
 
 
 void initialiser_plateau();
-void initialiser_joueur(Joueur);
+void initialiser_joueur(Joueur*);
+int tuile_existe(Tuile t);
 int verifier_continuite(Tuile);
 void etendre_plateau(char);
 int verifier_meeple(Tuile, char);

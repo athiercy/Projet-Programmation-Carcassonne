@@ -1,6 +1,8 @@
 ﻿#ifndef ELEMENTS_JEU
 #define ELEMENTS_JEU
 
+#include <stdbool.h>    // pour "existe" dans struct tuile
+
 // Déclaration des structures
 typedef struct joueur Joueur;
 typedef struct meeple Meeple;
@@ -26,6 +28,7 @@ typedef struct tuile {
     char N, E, S, O, C;     // les directions N(ord), E(st), S(ud), O(uest), C(entre)
     struct meeple meeple;   // le meeple placée sur cette tuile
     int i, j;   // sa position sur le plateau
+    bool existe;    // preuve de l'existance de la tuile sur le plateau
 } Tuile;
 
 
