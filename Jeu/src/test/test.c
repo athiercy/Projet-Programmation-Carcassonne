@@ -73,6 +73,13 @@ void test_continuite() {
 }
 
 
+void test_etendre_plateau() {
+    initialiser();
+    char dir = 'E';     // Est
+    etendre_plateau(dir);
+}
+
+
 int main(void) {
     // test_chargement_fichier();
     // printf("\n");
@@ -80,6 +87,9 @@ int main(void) {
     // test_initialiser();
     // printf("\n");
     // printf("\n");
-    test_continuite();
+    // test_continuite();
+    // printf("\n");
+    // printf("\n");
+    test_etendre_plateau();
     return 0;
 }

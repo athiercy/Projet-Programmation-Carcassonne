@@ -84,3 +84,45 @@ int verifier_continuite(Tuile t) {
 
     return 1;   // si tout c'est bien passe, alors la tuile a verifier suis la continuite de l'illustration
 }
+
+
+void etendre_plateau(char direction) {
+    int atligne = tlplateau;    // ancienne taille ligne
+    int atcolonne = tcplateau;    // ancienne taille colonne
+    int ntligne = tlplateau + 1;    // nouvelle taille ligne
+    int ntcolonne = tcplateau + 1;  // nouvelle taille colonne
+
+    // creer une nouvelle matrice de 1 colonne ou ligne de plus
+    Tuile **nouveau_plateau;    // nouvelle matrice
+
+    if (direction == 'N' || direction == 'S') {
+        // allocation d'une nouvelle ligne
+        nouveau_plateau = (Tuile**)malloc(ntligne * sizeof(Tuile*));
+        for (int i = 0; i < ntligne; i++) {
+            nouveau_plateau[i] = (Tuile*)malloc(tcplateau * sizeof(Tuile));
+        }
+        tlplateau = tlplateau + 1;
+    } else if (direction == 'E' || direction == 'O') {
+        // allocation d'une nouvelle colonne
+        nouveau_plateau = (Tuile**)malloc(tlplateau * sizeof(Tuile*));
+        for (int i = 0; i < tlplateau; i++) {
+            nouveau_plateau[i] = (Tuile*)malloc(ntcolonne * sizeof(Tuile));
+        }
+        tcplateau = tcplateau + 1;
+    }
+
+    // copie du plateau actuelle dans cette nouvelle matrice
+    for (int i = 0; i < atligne; i++) {
+        for (int j = 0; j < atcolonne; j++) {
+            nouveau_plateau[i][j] = plateau[i][j];
+        }
+    }
+
+    // liberer l'ancien plateau
+    for (int j = 0; j < atligne; j++)
+        free(plateau[j]);
+    free(plateau);
+
+    // attribuer a l'ancien plateau le nouveau plateau
+    plateau = nouveau_plateau;
+}
