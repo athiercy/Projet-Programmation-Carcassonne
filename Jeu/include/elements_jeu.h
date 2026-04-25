@@ -18,7 +18,7 @@ typedef struct joueur {
 
 
 typedef struct meeple {
-    char couleur, emplacement[10];
+    char couleur, emplacement;
     // couleur : la couleur du meeple
     // emplacement : sa position sur une tuile
 } Meeple;

@@ -7,6 +7,27 @@
 #include "actions_fonctionnement.h"
 
 
+void test_chargement_fichier_plateau() {
+    Tuile **plateau_test;
+    char *filename = "./../data/plateaux_tests/plateau_test_1.csv";
+    charger_fichier_csv_plateau(filename, &plateau_test, 5, 5);
+
+    for (int i = 0; i < 1; i++) {
+        for (int j = 0; j < 2; j++) {
+            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'N', plateau_test[i][j].N);
+            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'E', plateau_test[i][j].E);
+            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'S', plateau_test[i][j].S);
+            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'O', plateau_test[i][j].O);
+            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'C', plateau_test[i][j].C);
+            printf("plateau_test[%d][%d].%c : %d \n", i, j, 'i', plateau_test[i][j].i);
+            printf("plateau_test[%d][%d].%c : %d \n", i, j, 'j', plateau_test[i][j].j);
+            printf("plateau_test[%d][%d].%s : %d \n", i, j, "existe", plateau_test[i][j].existe);
+            printf("------------------------------------------------ \n");
+        }
+    }
+}
+
+
 void test_chargement_fichier() {
     char *filename = "./../data/tuiles_base_simplifiees.csv";   // chemin relatif a verifier (bizarre... pas le bon mais fonctionne) 
     charger_fichier_csv(filename);
@@ -80,6 +101,25 @@ void test_etendre_plateau() {
 }
 
 
+void test_verifier_meeple() {
+    char *filename = "./../data/plateaux_tests/plateau_test_1.csv";
+    charger_fichier_csv_plateau(filename, &plateau, 5, 5);      // plateau test
+
+    // placement des meeples
+    plateau[0][1].meeple.emplacement = 'O';
+    plateau[0][4].meeple.emplacement = 'C';
+    plateau[1][4].meeple.emplacement = 'S';
+    plateau[2][1].meeple.emplacement = 'N';
+    plateau[3][1].meeple.emplacement = 'O';
+
+    int scheck = verifier_meeple(plateau[3][2], 'C');    // succes -> 1
+    printf("Check : %d \n", scheck);
+
+    int fcheck = verifier_meeple(plateau[2][3], 'O');    // echec -> 0
+    printf("Check : %d \n", fcheck);
+}
+
+
 int main(void) {
     // test_chargement_fichier();
     // printf("\n");
@@ -90,6 +130,9 @@ int main(void) {
     // test_continuite();
     // printf("\n");
     // printf("\n");
-    test_etendre_plateau();
+    // test_etendre_plateau();
+    // printf("\n");
+    // printf("\n");
+    test_verifier_meeple();
     return 0;
 }
