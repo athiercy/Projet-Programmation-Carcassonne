@@ -4,5 +4,6 @@
 #include "elements_jeu.h"
 
 void charger_fichier_csv(char*);
+void charger_fichier_csv_plateau(char*, Tuile***, int, int);
 
 #endif
