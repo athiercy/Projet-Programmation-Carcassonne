@@ -1,67 +1,161 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
+#include <ctype.h>
+
+#include <assert.h>
+#include <errno.h>
+
 #include "elements_jeu.h"
 #include "lecture_csv.h"
 #include "actions_principales.h"
 #include "actions_fonctionnement.h"
 
 
+
 void test_chargement_fichier_plateau() {
     Tuile **plateau_test;
+    FILE* f;
+    char row[50];
     char *filename = "./../data/plateaux_tests/plateau_test_1.csv";
-    charger_fichier_csv_plateau(filename, &plateau_test, 5, 5);
 
-    for (int i = 0; i < 1; i++) {
-        for (int j = 0; j < 2; j++) {
-            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'N', plateau_test[i][j].N);
-            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'E', plateau_test[i][j].E);
-            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'S', plateau_test[i][j].S);
-            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'O', plateau_test[i][j].O);
-            printf("plateau_test[%d][%d].%c : %c \n", i, j, 'C', plateau_test[i][j].C);
-            printf("plateau_test[%d][%d].%c : %d \n", i, j, 'i', plateau_test[i][j].i);
-            printf("plateau_test[%d][%d].%c : %d \n", i, j, 'j', plateau_test[i][j].j);
-            printf("plateau_test[%d][%d].%s : %d \n", i, j, "existe", plateau_test[i][j].existe);
-            printf("------------------------------------------------ \n");
+    // verifie que le fichier existe
+    if ((f = fopen(filename, "r")) != NULL) {
+        charger_fichier_csv_plateau(filename, &plateau_test, 5, 5);
+
+        // test allocation
+        if (plateau_test == NULL) { perror("Erreur"); exit(EXIT_FAILURE); }
+
+        // verification de la coherence des valeurs du plateau avec le fichier
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
+                fgets(row, 50, f);      // recupere la ligne i du fichier csv
+                char *paysage = strtok(row, ",");   // recupere un à un chaque mot de la ligne separee par une virgule
+                int k = 0;      // pour le comptage du nombre de mot lu
+                while (paysage != NULL) {   // tant qu'il y a des mots a lire sur la ligne
+                    // compare la premiere lettre du mot lu avec la lettre de la direction de la tuile
+                    if (k == 0) { assert(toupper(paysage[0]) == plateau_test[i][j].N); k++; }
+                    else if (k == 1) { assert(toupper(paysage[0]) == plateau_test[i][j].E); k++; }
+                    else if (k == 2) { assert(toupper(paysage[0]) == plateau_test[i][j].S); k++; }
+                    else if (k == 3) { assert(toupper(paysage[0]) == plateau_test[i][j].O); k++; }
+                    else if (k == 4) { assert(toupper(paysage[0]) == plateau_test[i][j].C); k++; }
+                    paysage = strtok(NULL, ",");    // lit le prochain mot de la ligne
+                }
+
+                // test les autres composantes de la tuile
+                assert(plateau_test[i][j].i == i);
+                assert(plateau_test[i][j].j == j);
+                assert(plateau_test[i][j].existe == true);
+                assert(plateau_test[i][j].meeple.couleur == '\0');
+                assert(plateau_test[i][j].meeple.emplacement == '\0');
+            }
+        }
+    } else {
+        perror("Erreur");   // affiche l'erreur
+        exit(EXIT_FAILURE);
+    }
+}
+
+
+void test_chargement_fichier_initialisation_pioche() {
+    FILE* f;
+    char row[50];
+    char *filename = "./../data/tuiles_base_simplifiees.csv";   // chemin relatif a verifier (bizarre... pas le bon mais fonctionne) 
+    
+    if ((f = fopen(filename, "r")) != NULL) {
+        charger_fichier_csv(filename);
+        
+        // test allocation de la pioche
+        if (pioche == NULL) { perror("Erreur"); exit(EXIT_FAILURE); }
+
+        for (int i = 0; i < 72; i++) {
+            fgets(row, 50, f);      // recupere la ligne i du fichier csv
+            char *paysage = strtok(row, ",");   // recupere un à un chaque mot de la ligne separee par une virgule
+            int k = 0;      // pour le comptage du nombre de mot lu
+            while (paysage != NULL) {   // tant qu'il y a des mots a lire sur la ligne
+                // compare la premiere lettre du mot lu avec la lettre de la direction de la tuile
+                if (k == 0) { assert(toupper(paysage[0]) == pioche[i].N); k++; }
+                else if (k == 1) { assert(toupper(paysage[0]) == pioche[i].E); k++; }
+                else if (k == 2) { assert(toupper(paysage[0]) == pioche[i].S); k++; }
+                else if (k == 3) { assert(toupper(paysage[0]) == pioche[i].O); k++; }
+                else if (k == 4) { assert(toupper(paysage[0]) == pioche[i].C); k++; }
+                paysage = strtok(NULL, ",");    // lit le prochain mot de la ligne
+            }
+
+            // test les autres composantes de la tuile
+            assert(pioche[i].i == -1);
+            assert(pioche[i].j == -1);
+            assert(pioche[i].existe == false);
+            assert(pioche[i].meeple.couleur == '\0');
+            assert(pioche[i].meeple.emplacement == '\0');
+        }
+    } else {
+        perror("Erreur");   // affiche l'erreur
+        exit(EXIT_FAILURE);
+    }
+}
+
+
+void test_initialiser_plateau() {
+    initialiser_plateau();
+
+    // test allocation du plateau
+    if (plateau == NULL) { perror("Erreur"); exit(EXIT_FAILURE); }
+
+    assert(tlplateau == 3);
+    assert(tcplateau == 3);
+    // test des valeurs du plateau initialise
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            // les directions sont nulles
+            if (i != 1 || j != 1) {     // car la tuile "plateau[1][1]" a les valeurs de pioche[0]
+                assert(plateau[i][j].N == '\0');
+                assert(plateau[i][j].E == '\0');
+                assert(plateau[i][j].S == '\0');
+                assert(plateau[i][j].O == '\0');
+                assert(plateau[i][j].C == '\0');
+
+                assert(plateau[i][j].i == i);
+                assert(plateau[i][j].j == j);
+                assert(plateau[i][j].existe == true);
+                assert(plateau[i][j].meeple.couleur == '\0');
+                assert(plateau[i][j].meeple.emplacement == '\0');
+            }
         }
     }
+
+    // les valeurs de la premiere tuile de la pioche
+    assert(plateau[1][1].N == 'R');
+    assert(plateau[1][1].E == 'V');
+    assert(plateau[1][1].S == 'R');
+    assert(plateau[1][1].O == 'P');
+    assert(plateau[1][1].C == 'R');
+
+    assert(plateau[1][1].i == 1);
+    assert(plateau[1][1].j == 1);
+    assert(plateau[1][1].existe == true);
+    assert(plateau[1][1].meeple.couleur == '\0');
+    assert(plateau[1][1].meeple.emplacement == '\0');
 }
 
 
-void test_chargement_fichier() {
-    char *filename = "./../data/tuiles_base_simplifiees.csv";   // chemin relatif a verifier (bizarre... pas le bon mais fonctionne) 
-    charger_fichier_csv(filename);
+void test_initialiser_joueur() {
+    Joueur joueur_test;
 
-    for (int i = 0; i < 2; i++) {
-        printf("pioche[%d].%c : %c \n", i, 'N', pioche[i].N);
-        printf("pioche[%d].%c : %c \n", i, 'E', pioche[i].E);
-        printf("pioche[%d].%c : %c \n", i, 'S', pioche[i].S);
-        printf("pioche[%d].%c : %c \n", i, 'O', pioche[i].O);
-        printf("pioche[%d].%c : %c \n", i, 'C', pioche[i].C);
-        printf("pioche[%d].%c : %d \n", i, 'i', pioche[1].i);
-        printf("pioche[%d].%c : %d \n", i, 'j', pioche[1].j);
-        printf("pioche[%d].%s : %d \n", i, "existe", pioche[1].existe);
-        printf("------------------------------------------------ \n");
-    }
+    initialiser_joueur(&joueur_test);
+
+    assert(joueur_test.score == 0);
+    assert(joueur_test.reserve == 7);
+    assert(joueur_test.couleur != ' ' && joueur_test.couleur != '\0');  // test ne fonctionne pas lorsque qu'on entre double shift
 }
 
 
-void test_initialiser() {
+void test_initialiser() {   // je pense que ce test est inutile puisque l'on test les fonctions dans cette fonction independemment
     initialiser();
-
-    printf("plateau[1][1].%c : %c \n", 'N', plateau[1][1].N);
-    printf("plateau[1][1].%c : %c \n", 'E', plateau[1][1].E);
-    printf("plateau[1][1].%c : %c \n", 'S', plateau[1][1].S);
-    printf("plateau[1][1].%c : %c \n", 'O', plateau[1][1].O);
-    printf("plateau[1][1].%c : %c \n", 'C', plateau[1][1].C);
-    printf("plateau[1][1].%c : %d \n", 'i', plateau[1][1].i);
-    printf("plateau[1][1].%c : %d \n", 'j', plateau[1][1].j);
-    printf("plateau[1][1].%s : %d \n", "existe", plateau[1][1].existe);
-    printf("\n");
-    printf("Joueur 1          |   Joueur 2 \n");
-    printf("Score : %d        |   Score : %d \n", joueur_1.score, joueur_2.score);
-    printf("Reserve : %d      |   Reserve : %d \n", joueur_1.reserve, joueur_2.reserve);
-    printf("Couleur : %c      |   Couleur : %c \n", joueur_1.couleur, joueur_2.couleur);
+    test_chargement_fichier_initialisation_pioche();
+    test_initialiser_plateau();
+    test_initialiser_joueur();
 }
 
 
@@ -77,8 +171,8 @@ void test_continuite() {
     test_tuile_1.i = 1;
     test_tuile_1.j = 2;
 
-    int check_1 = verifier_continuite(test_tuile_1);    // erreur -> 0
-    printf("Check continuite (erreur) : %d \n", check_1);
+    // echec => 0
+    assert(verifier_continuite(test_tuile_1) == 0);
 
     Tuile test_tuile_2;
     test_tuile_2.N = 'V';
@@ -89,15 +183,22 @@ void test_continuite() {
     test_tuile_2.i = 1;
     test_tuile_2.j = 2;
 
-    int check_2 = verifier_continuite(test_tuile_2);    // succes -> 1
-    printf("Check continuite (succes) : %d \n", check_2);
+    // succes => 1
+    assert(verifier_continuite(test_tuile_2) == 1);
 }
 
 
 void test_etendre_plateau() {
-    initialiser();
+    initialiser();      // pour initialiser le plateau puis l'utiliser
+    assert(tlplateau == 3);
+    assert(tcplateau == 3);
+    int atligne = tlplateau, atcolonne = tcplateau;     // ancienne taille du plateau
+
     char dir = 'E';     // Est
     etendre_plateau(dir);
+    
+    if (dir == 'N' || dir == 'S') { assert(tlplateau == atligne + 1); }
+    else if (dir == 'E' || dir == 'O') { assert(tcplateau == atcolonne + 1); }
 }
 
 
@@ -112,27 +213,21 @@ void test_verifier_meeple() {
     plateau[2][1].meeple.emplacement = 'N';
     plateau[3][1].meeple.emplacement = 'O';
 
-    int scheck = verifier_meeple(plateau[3][2], 'C');    // succes -> 1
-    printf("Check : %d \n", scheck);
-
-    int fcheck = verifier_meeple(plateau[2][3], 'O');    // echec -> 0
-    printf("Check : %d \n", fcheck);
+    // succes => 1
+    assert(verifier_meeple(plateau[3][2], 'C') == 1);
+    // echec => 0
+    assert(verifier_meeple(plateau[2][3], 'O') == 0);
 }
 
 
 int main(void) {
-    // test_chargement_fichier();
-    // printf("\n");
-    // printf("\n");
+    test_chargement_fichier_plateau();
+    test_chargement_fichier_initialisation_pioche();
+    test_initialiser_plateau();
+    test_initialiser_joueur();
     // test_initialiser();
-    // printf("\n");
-    // printf("\n");
-    // test_continuite();
-    // printf("\n");
-    // printf("\n");
-    // test_etendre_plateau();
-    // printf("\n");
-    // printf("\n");
+    test_continuite();
+    test_etendre_plateau();
     test_verifier_meeple();
     return 0;
 }

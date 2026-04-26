@@ -39,6 +39,8 @@ void charger_fichier_csv(char* nom) {
             pioche[i].i = -1;   // position sur le plateau
             pioche[i].j = -1;   // position sur le plateau
             pioche[i].existe = false;   // n'existe pas sur le plateau
+            pioche[i].meeple.couleur = '\0';
+            pioche[i].meeple.emplacement = '\0';
             
             col = 0;    // réinitialise l'indice de la colonne lors du passage à la ligne suivante
             for (int j = 0; j < 5; j++) {   // réinitialisation du tableau des directions
