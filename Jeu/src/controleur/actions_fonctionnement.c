@@ -150,26 +150,50 @@ int verifier_meeple(Tuile t, char direction) {
     // verification des voisins directes d'une direction d'une tuile
     if (direction == 'C' && dv[x][y][4][0] == '\0') {   // dv[x][y][4][0] == '\0' => la direction de cette tuile n'a pas deja ete visitee
         dv[x][y][4][0] = 'C';   // ajout de cette direction dans la liste des directions deja visitees
-        if (t.C == t.N) { res1 = verifier_meeple(t, 'N'); }
-        if (t.C == t.E) { res2 = verifier_meeple(t, 'E'); }
-        if (t.C == t.S) { res3 = verifier_meeple(t, 'S'); }
-        if (t.C == t.O) { res4 = verifier_meeple(t, 'O'); }
+        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = verifier_meeple(t, 'N'); }   // une ville peut aussi etre nommee blason
+        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = verifier_meeple(t, 'E'); }
+        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_meeple(t, 'S'); }
+        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_meeple(t, 'O'); }
     } else if (direction == 'N' && dv[x][y][0][0] == '\0') {
         dv[x][y][0][0] = 'N';   // ajout de cette direction dans la liste des directions deja visitees
-        if (t.N == t.C) { res1 = verifier_meeple(t, 'C'); }
-        if ((t.N == plateau[x-1][y].S) && (tuile_existe(plateau[x-1][y]) == 1)) { res2 = verifier_meeple(plateau[x-1][y], 'S'); }
+
+        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+
+        if ((t.N == plateau[x-1][y].S) && (tuile_existe(plateau[x-1][y]) == 1)) { 
+            res2 = verifier_meeple(plateau[x-1][y], 'S'); 
+        } else if (((t.N == 'V' && plateau[x-1][y].S == 'B') || (t.N == 'B' && plateau[x-1][y].S == 'V')) && (tuile_existe(plateau[x-1][y]) == 1)) { 
+            res2 = verifier_meeple(plateau[x-1][y], 'S'); 
+        }
     } else if (direction == 'E' && dv[x][y][1][0] == '\0') {
         dv[x][y][1][0] = 'E';   // ajout de cette direction dans la liste des directions deja visitees
-        if (t.E == t.C) { res1 = verifier_meeple(t, 'C'); }
-        if ((t.E == plateau[x][y+1].O) && (tuile_existe(plateau[x][y+1]) == 1)) { res2 = verifier_meeple(plateau[x][y+1], 'O'); }
+
+        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+
+        if ((t.E == plateau[x][y+1].O) && (tuile_existe(plateau[x][y+1]) == 1)) { 
+            res2 = verifier_meeple(plateau[x][y+1], 'O'); 
+        } else if (((t.E == 'V' && plateau[x][y+1].O == 'B') || (t.E == 'B' && plateau[x][y+1].O == 'V')) && (tuile_existe(plateau[x][y+1]) == 1)) {
+            res2 = verifier_meeple(plateau[x][y+1], 'O'); 
+        }
     } else if (direction == 'S' && dv[x][y][2][0] == '\0') {
         dv[x][y][2][0] = 'S';   // ajout de cette direction dans la liste des directions deja visitees
-        if (t.S == t.C) { res1 = verifier_meeple(t, 'C'); }
-        if ((t.S == plateau[x+1][y].N) && (tuile_existe(plateau[x+1][y]) == 1)) { res2 = verifier_meeple(plateau[x+1][y], 'N'); }
+
+        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+
+        if ((t.S == plateau[x+1][y].N) && (tuile_existe(plateau[x+1][y]) == 1)) { 
+            res2 = verifier_meeple(plateau[x+1][y], 'N'); 
+        } else if (((t.S == 'V' && plateau[x+1][y].N == 'B') || (t.S == 'B' && plateau[x+1][y].N == 'V')) && (tuile_existe(plateau[x+1][y]) == 1)) {
+            res2 = verifier_meeple(plateau[x+1][y], 'N'); 
+        }
     } else if (direction == 'O' && dv[x][y][3][0] == '\0') {
         dv[x][y][3][0] = 'O';   // ajout de cette direction dans la liste des directions deja visitees
-        if (t.O == t.C) { res1 = verifier_meeple(t, 'C'); }
-        if ((t.O == plateau[x][y-1].E) && (tuile_existe(plateau[x][y-1]) == 1)) { res2 = verifier_meeple(plateau[x][y-1], 'E'); }
+
+        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+
+        if ((t.O == plateau[x][y-1].E) && (tuile_existe(plateau[x][y-1]) == 1)) { 
+            res2 = verifier_meeple(plateau[x][y-1], 'E'); 
+        } else if (((t.O == 'V' && plateau[x][y-1].E == 'B') || (t.O == 'B' && plateau[x][y-1].E == 'V')) && (tuile_existe(plateau[x][y-1]) == 1)) {
+            res2 = verifier_meeple(plateau[x][y-1], 'E');
+        }
     }
     
     if (res1 == 1 || res2 == 1 || res3 == 1 || res4 == 1) { return 1; }     // un meeple a ete trouve lors d'une verification

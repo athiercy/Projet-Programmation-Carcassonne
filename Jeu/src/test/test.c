@@ -203,7 +203,7 @@ void test_etendre_plateau() {
 
 
 void test_verifier_meeple() {
-    char *filename = "./../data/plateaux_tests/plateau_test_1.csv";
+    char *filename = "./../data/plateaux_tests/plateau_test_2.csv";
     charger_fichier_csv_plateau(filename, &plateau, 5, 5);      // plateau test
 
     // placement des meeples
