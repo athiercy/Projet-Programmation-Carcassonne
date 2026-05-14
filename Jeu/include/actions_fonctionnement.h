@@ -1,12 +1,19 @@
-﻿#ifndef ACTIONS_FONCTIONNEMENT
+#ifndef ACTIONS_FONCTIONNEMENT
 #define ACTIONS_FONCTIONNEMENT
 
 #include "elements_jeu.h"
 
 
+void liberer_dv();
+void initialiser_dv();
+
+void liberer_plateau();
 void initialiser_plateau();
-void initialiser_joueur(Joueur*);
+void initialiser_joueur(Joueur* j);
+
 int tuile_existe(Tuile t);
+int case_existe_coordonnees(int i, int j);
+
 int verifier_continuite(Tuile);
 void etendre_plateau(char);
 int verifier_meeple(Tuile, char);

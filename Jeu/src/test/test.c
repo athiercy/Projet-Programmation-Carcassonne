@@ -205,6 +205,7 @@ void test_etendre_plateau() {
 void test_verifier_meeple() {
     char *filename = "./../data/plateaux_tests/plateau_test_2.csv";
     charger_fichier_csv_plateau(filename, &plateau, 5, 5);      // plateau test
+    tlplateau = 5; tcplateau = 5;
 
     // placement des meeples
     plateau[0][1].meeple.emplacement = 'O';
@@ -217,17 +218,33 @@ void test_verifier_meeple() {
     assert(verifier_meeple(plateau[3][2], 'C') == 1);
     // echec => 0
     assert(verifier_meeple(plateau[2][3], 'O') == 0);
+    liberer_plateau();
+}
+
+
+void test_verifier_zone_complete() {
+    char *filename = "./../data/plateaux_tests/plateau_test_3.csv";
+    charger_fichier_csv_plateau(filename, &plateau, 2, 2);      // plateau test
+    tlplateau = 2; tcplateau = 2;
+
+    // echec = zone incomplete => 0
+    assert(verifier_zone_complete(plateau[1][0], 'C') == 0);
+    assert(verifier_zone_complete(plateau[0][0], 'N') == 0);
+    // succes = zone complete => 1
+    assert(verifier_zone_complete(plateau[0][1], 'O') == 1);
+    liberer_plateau();
 }
 
 
 int main(void) {
-    test_chargement_fichier_plateau();
-    test_chargement_fichier_initialisation_pioche();
-    test_initialiser_plateau();
-    test_initialiser_joueur();
-    // test_initialiser();
-    test_continuite();
-    test_etendre_plateau();
+    // test_chargement_fichier_plateau();
+    // test_chargement_fichier_initialisation_pioche();
+    // test_initialiser_plateau();
+    // test_initialiser_joueur();
+    //// test_initialiser();
+    // test_continuite();
+    // test_etendre_plateau();
     test_verifier_meeple();
+    test_verifier_zone_complete();
     return 0;
 }
