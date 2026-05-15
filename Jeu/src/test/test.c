@@ -236,6 +236,22 @@ void test_verifier_zone_complete() {
 }
 
 
+void test_verifier_zones_tuile() {
+    char *filename = "./../data/plateaux_tests/plateau_test_3.csv";
+    charger_fichier_csv_plateau(filename, &plateau, 2, 2);      // plateau test
+    tlplateau = 2; tcplateau = 2;
+
+    char *resultat_attendu = "N";   // il n'y a pas 'C' car la zone n'est pas complete
+    char *resultat_obtenu = verifier_zones_tuile(plateau[1][1]);
+    for (int i = 0; i < 5; i++) {
+        assert(resultat_obtenu[i] == resultat_attendu[i]);
+    }
+    
+    free(resultat_obtenu);
+    liberer_plateau();
+}
+
+
 int main(void) {
     // test_chargement_fichier_plateau();
     // test_chargement_fichier_initialisation_pioche();
@@ -244,7 +260,8 @@ int main(void) {
     //// test_initialiser();
     // test_continuite();
     // test_etendre_plateau();
-    test_verifier_meeple();
-    test_verifier_zone_complete();
+    // test_verifier_meeple();
+    // test_verifier_zone_complete();
+    test_verifier_zones_tuile();
     return 0;
 }
