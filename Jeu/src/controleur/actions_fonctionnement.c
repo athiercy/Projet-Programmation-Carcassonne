@@ -12,7 +12,7 @@
 
 struct tuile **plateau;
 int tlplateau, tcplateau;
-char ***dv;     // 9 et 9, nombre de ligne max. et nombre de colonne max. respectivement
+char ***dv=NULL;     // 9 et 9, nombre de ligne max. et nombre de colonne max. respectivement
 int meme_fonction = 0;  // pour initialisation de la liste des directions deja visitees des tuiles. si on est toujours dans la meme fonction alors 
                         // on initialise sinon on n'initialise pas
 
@@ -25,8 +25,8 @@ int meme_fonction = 0;  // pour initialisation de la liste des directions deja v
     utilisant ce tableau
 */
 void liberer_dv() {
-    for (int j = 0; j < 9; j++) {
-        for (int k = 0; k < 5; k++) {
+    for (int j = 0; j < tlplateau; j++) {
+        for (int k = 0; k < tcplateau; k++) {
             free(dv[j][k]);
         }
         free(dv[j]);
@@ -44,14 +44,14 @@ void liberer_dv() {
     utilisant ce tableau
 */
 void initialiser_dv() {
-    // dv[9][9][5][1] = dv[ligne][colonne][nombre de chaine de caracteres][longueur des chaines de caracteres]
+    // dv[tlplateau][tcplateau][5][1] = dv[ligne][colonne][nombre de chaine de caracteres][longueur des chaines de caracteres]
 
     if (dv != NULL) { liberer_dv(); }
 
-    dv = (char***)malloc(9 * sizeof(char**));      // ligne
-    for (int i = 0; i < 9; i++) {
-        dv[i] = (char**)malloc(9 * sizeof(char*));  // colonne
-        for (int j = 0; j < 9; j++) {
+    dv = (char***)malloc(tlplateau * sizeof(char**));      // ligne
+    for (int i = 0; i < tlplateau; i++) {
+        dv[i] = (char**)malloc(tcplateau * sizeof(char*));  // colonne
+        for (int j = 0; j < tcplateau; j++) {
             dv[i][j] = (char*)malloc(5 * sizeof(char));    // tableau de 5 caracteres
             for (int k = 0; k < 5; k++) {
                 dv[i][j][k] = '\0';
@@ -71,8 +71,19 @@ void liberer_plateau() {
     plateau = NULL;
 }
 
+void initialiser_tuile(int i,int j){
+    plateau[i][j].N = '\0';
+    plateau[i][j].E = '\0';
+    plateau[i][j].S = '\0';
+    plateau[i][j].O = '\0';
+    plateau[i][j].C = '\0';
 
-
+    plateau[i][j].i = i;
+    plateau[i][j].j = j;
+    plateau[i][j].existe = false;
+    plateau[i][j].meeple.couleur = '\0';
+    plateau[i][j].meeple.emplacement = '\0';
+}
 
 void initialiser_plateau() {
     tlplateau = 3;
@@ -81,17 +92,7 @@ void initialiser_plateau() {
     for (int i = 0; i < 3; i++) {
         plateau[i] = (Tuile*)malloc(3 * sizeof(Tuile));
         for (int j = 0; j < 3; j++) {
-            plateau[i][j].N = '\0';
-            plateau[i][j].E = '\0';
-            plateau[i][j].S = '\0';
-            plateau[i][j].O = '\0';
-            plateau[i][j].C = '\0';
-
-            plateau[i][j].i = i;
-            plateau[i][j].j = j;
-            plateau[i][j].existe = true;
-            plateau[i][j].meeple.couleur = '\0';
-            plateau[i][j].meeple.emplacement = '\0';
+            initialiser_tuile(i,j);
         }
     }
 
@@ -122,7 +123,7 @@ void initialiser_joueur(Joueur *j) {
 
 
 
-
+//renvoie 1 si tuile existe, sinon 0
 int tuile_existe(Tuile t) {
     if (t.existe == false) { return 0; }
     return 1;
@@ -132,7 +133,8 @@ int tuile_existe(Tuile t) {
 
 
 // peut-etre qu'on a pas besoin de la composante "existe" finalement dans [struct tuile]
-// verifie si une case existe sur le plateau en connaissant ces coordonnees
+// verifie si une case existe sur le plateau en connaissant ses coordonnees
+//renvoie 0 si out of bounds du plateau, 1 sinon
 int case_existe_coordonnees(int i, int j) {
     if (i < 0 || i >= tlplateau || j < 0 || j >= tcplateau) { return 0; }
     return 1;
@@ -165,8 +167,8 @@ int verifier_continuite(Tuile t) {
         // si la direction de cette tuile adjacente est nulle (cas ou il n'y a pas encore de tuile placee a cette endroit) 
         // ou bien si cette tuile n'existe pas sur le plateau, sauter cette tuile
         if (pdirs[i] == '\0' || tuile_existe(p) == 0) { i++; }
-        else if (tdirs[i] != pdirs[i]) { return 0; }    // si la direction de la tuile a verifiee != la direction de la tuile adjacente, alors la tuile a verifiee ne suis PAS la continuite de l'illustration
-        else { i++; }   // si la direction de la tuile a verifiee == la direction de la tuile adjacente, continuer la verification
+        else if (tdirs[i] != pdirs[i]) { return 0; }    // si la direction de la tuile a verifier != la direction de la tuile adjacente, alors la tuile a verifiee ne suis PAS la continuite de l'illustration
+        else { i++; }   // si la direction de la tuile a verifier == la direction de la tuile adjacente, continuer la verification
     }
 
     return 1;   // si tout c'est bien passe, alors la tuile a verifier suis la continuite de l'illustration
@@ -174,10 +176,10 @@ int verifier_continuite(Tuile t) {
 
 
 
-
+//rajoute une ligne ou une colonne dans la direction souhaitée
 void etendre_plateau(char direction) {
-    int atligne = tlplateau;    // ancienne taille ligne
-    int atcolonne = tcplateau;    // ancienne taille colonne
+    int atligne = tlplateau;        // ancienne taille ligne
+    int atcolonne = tcplateau;      // ancienne taille colonne
     int ntligne = tlplateau + 1;    // nouvelle taille ligne
     int ntcolonne = tcplateau + 1;  // nouvelle taille colonne
 
@@ -191,6 +193,7 @@ void etendre_plateau(char direction) {
             nouveau_plateau[i] = (Tuile*)malloc(tcplateau * sizeof(Tuile));
         }
         tlplateau = tlplateau + 1;
+
     } else if (direction == 'E' || direction == 'O') {
         // allocation d'une nouvelle colonne
         nouveau_plateau = (Tuile**)malloc(tlplateau * sizeof(Tuile*));
@@ -200,10 +203,25 @@ void etendre_plateau(char direction) {
         tcplateau = tcplateau + 1;
     }
 
-    // copie du plateau actuelle dans cette nouvelle matrice
+    //initialisation du nouveau plateau
+    for (int i = 0; i < ntligne; i++) {
+        for (int j = 0; j < ntcolonne; j++) {
+            initialiser_tuile(i,j); 
+        }
+    }
+
+    // copie du plateau actuel dans cette nouvelle matrice
+
+    //si étendre au nord ou à l'est, decaler la copie
+    int horizontal=0,vertical=0;
+    if(direction == 'N')vertical++;
+    if(direction == 'E')horizontal++;
+    
+    
+
     for (int i = 0; i < atligne; i++) {
         for (int j = 0; j < atcolonne; j++) {
-            nouveau_plateau[i][j] = plateau[i][j];
+            nouveau_plateau[i+horizontal][j+vertical] = plateau[i][j];
         }
     }
 
@@ -218,7 +236,7 @@ void etendre_plateau(char direction) {
 
 
 
-
+//renvoie 1 si on trouve un meeple, 0 sinon (mettre meme_fonction=0 avant utilisation)
 int verifier_meeple(Tuile t, char direction) {
     int res1 = -1, res2 = -1, res3 = -1, res4 = -1;     // resultat des appels recursifs de la fonction
     
@@ -229,11 +247,16 @@ int verifier_meeple(Tuile t, char direction) {
     // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
     if (meme_fonction == 0) { initialiser_dv(); meme_fonction = 1; }
 
+    //cas d'une abbaye
+    if(direction=='C' && t.C=='A') {return 0;}
+
     // terminaison
     if (t.meeple.emplacement == direction) { return 1; }    // s'il y a un meeple, retourner 1
 
-    // verification des voisins directes d'une direction d'une tuile
-    if (direction == 'C' && dv[x][y][4] == '\0') {   // dv[x][y][4] == '\0' => la direction de cette tuile n'a pas deja ete visitee
+    // verification des voisins directs d'une direction d'une tuile
+    // dv[x][y][_] == '\0' => la direction de cette tuile n'a pas deja ete visitee
+    // N=0 E=1 S=2 O=3 C=4
+    if (direction == 'C' && dv[x][y][4] == '\0') {  //emplacement à vérifier au CENTRE et non visité   
 
         dv[x][y][4] = 'C';   // ajout de cette direction dans la liste des directions deja visitees
 
@@ -242,7 +265,7 @@ int verifier_meeple(Tuile t, char direction) {
         if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_meeple(t, 'S'); }
         if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_meeple(t, 'O'); }
 
-    } else if (direction == 'N' && dv[x][y][0] == '\0') {
+    } else if (direction == 'N' && dv[x][y][0] == '\0') {  //emplacement à vérifier au NORD et non visité
 
         dv[x][y][0] = 'N';   // ajout de cette direction dans la liste des directions deja visitees
 
@@ -254,7 +277,7 @@ int verifier_meeple(Tuile t, char direction) {
             }
         }
 
-    } else if (direction == 'E' && dv[x][y][1] == '\0') {
+    } else if (direction == 'E' && dv[x][y][1] == '\0') {  //emplacement à vérifier à l'EST et non visité
         
         dv[x][y][1] = 'E';   // ajout de cette direction dans la liste des directions deja visitees
 
@@ -266,7 +289,7 @@ int verifier_meeple(Tuile t, char direction) {
             }
         }
 
-    } else if (direction == 'S' && dv[x][y][2] == '\0') {
+    } else if (direction == 'S' && dv[x][y][2] == '\0') {  //emplacement à vérifier au SUD et non visité
 
         dv[x][y][2] = 'S';   // ajout de cette direction dans la liste des directions deja visitees
 
@@ -278,7 +301,7 @@ int verifier_meeple(Tuile t, char direction) {
             }
         }
 
-    } else if (direction == 'O' && dv[x][y][3] == '\0') {
+    } else if (direction == 'O' && dv[x][y][3] == '\0') {  //emplacement à vérifier à l'OUEST et non visité
 
         dv[x][y][3] = 'O';   // ajout de cette direction dans la liste des directions deja visitees
 
@@ -298,7 +321,7 @@ int verifier_meeple(Tuile t, char direction) {
 
 
 
-
+//renvoie 1 si la zone est complète, 0 sinon (mettre meme_fonction=0 avant utilisation)
 int verifier_zone_complete(Tuile t, char direction) {
     int res1 = -1, res2 = -1, res3 = -1, res4 = -1;     // resultat des appels recursifs de la fonction
     
@@ -309,7 +332,40 @@ int verifier_zone_complete(Tuile t, char direction) {
     // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
     if (meme_fonction == 0) { initialiser_dv(); meme_fonction = 1; }
 
-    // terminaison
+
+    //cas spécial d'une abbaye:
+    if(direction=='C' && t.C=='A'){
+        //si toutes les cases voisines existent
+        if ((case_existe_coordonnees(x-1, y) == 1) && (case_existe_coordonnees(x, y+1) == 1) &&
+        (case_existe_coordonnees(x+1, y) == 1) && (case_existe_coordonnees(x, y-1) == 1)){
+            //si il manque une seule tuile dans les 8 autour, renvoyer 0
+            int dir[3]={-1,0,1};
+            for(int i=0;i<3;i++){
+                for(int j=0;j<3;j++){
+                    if(plateau[x+dir[i]][y+dir[j]].existe==false){
+                        return 0;
+                    }
+                }
+            }
+            return 1;
+        }
+    }
+
+
+    //cas spécial d'un pré (les prés ne se complètent pas)
+    if((direction=='N' && t.N=='P') ||
+       (direction=='E' && t.E=='P') ||
+       (direction=='S' && t.S=='P') ||
+       (direction=='O' && t.O=='P') ||
+       (direction=='C' && t.C=='P')
+    ){
+        return 0;
+    }
+
+
+    //cas des villes, routes, villages
+
+    // terminaison quand out of bond
     /* 
         les tuiles qui sont au bord du plateau auront forcement un voisin inexistant puisque la tuile tel que x et y n'appartiennent pas à l'intervalle
         [0, tlplateau/tcplateau] est inexistante.
@@ -318,18 +374,16 @@ int verifier_zone_complete(Tuile t, char direction) {
     if ((x == 0 && direction == 'N') || (x == tlplateau && direction == 'S') || 
         (y == 0 && direction == 'O') || (y == tcplateau && direction == 'E')) { return 0; }
 
-    // terminaison
-    if ((case_existe_coordonnees(x-1, y) == 1) && (case_existe_coordonnees(x, y+1) == 1) &&
-        (case_existe_coordonnees(x+1, y) == 1) && (case_existe_coordonnees(x, y-1) == 1)) {
-            /*
-                pour les tuiles au centre du plateau, donc les tuiles entourees de cases vides sur le plateau, il faut regarder si une tuile a ete placee ou non.
-                si une tuile a ete placee alors ses directions sont non nulles, sinon elles sont nulles.
-                si elles sont nulles alors les voisins sont inexistant. 
-            */
-            if (plateau[x-1][y].S == '\0' || plateau[x][y+1].O == '\0' || plateau[x+1][y].N == '\0' || plateau[x][y-1].E == '\0') { return 0; }
+    //terminaison qd voisin nul
+    if ((direction == 'N' && plateau[x-1][y].S == '\0') ||
+        (direction == 'E' && plateau[x][y+1].O == '\0') ||
+        (direction == 'S' && plateau[x+1][y].N == '\0') ||
+        (direction == 'O' && plateau[x][y+1].E == '\0'))
+        {
+        return 0;
     }
 
-    // verification des voisins directes d'une direction d'une tuile
+    // verification des voisins directs d'une direction d'une tuile
     if (direction == 'C' && dv[x][y][4] == '\0') {   // dv[x][y][4] == '\0' => la direction de cette tuile n'a pas deja ete visitee
 
         dv[x][y][4] = 'C';   // ajout de cette direction dans la liste des directions deja visitees
@@ -391,8 +445,6 @@ int verifier_zone_complete(Tuile t, char direction) {
 
     if ((res1 == 0) || (res2 == 0) || (res3 == 0) || (res4 == 0)) { return 0; }     // si l'une des directions a un voisin nul alors la zone est incomplete
     else { return 1; }
-    /* si deux directions adjacentes ne sont pas egaux, on retourne 1 quand meme car la comparaison avant l'appel recursif est vrai
-    (les deux tuiles comparees avant l'appel font partie de la meme zone) */
 }
 
 
@@ -401,7 +453,6 @@ int verifier_zone_complete(Tuile t, char direction) {
 char* verifier_zones_tuile(Tuile t) {
     char *tab = (char*)malloc(5 * sizeof(char));    // tableau des emplacements des zones completes
     char dirs[4] = {t.N, t.E, t.S, t.O};    // stocke les valeurs de chaque direction de la tuile
-    int checkN, checkE, checkS, checkO, checkC;
 
     // on fait une comparaison de t.C avec les autres directions car celle qui fait que les tuiles sont connectees entre eux
     /*
@@ -410,7 +461,7 @@ char* verifier_zones_tuile(Tuile t) {
             Cas 2 : toutes les directions sont connectees sauf une alors on regarde si celle-ci appartient a une zone complete
             Cas 3 : toutes les directions sont connectees sauf deux alors on regarde separement si chacune appartient a une zone complete
             Cas 4 : toutes les directions sont connectees sauf trois alors on regarde separement si chacune appartient a une zone complete
-                ( cas des voisins adjacentes )
+                ( cas des voisins adjacents )
             Cas 5 : aucune des directions n'est connectees entre eux alors on regarde separement si chacune (y compris t.C) appartient a une 
                 zone complete
     */
@@ -419,18 +470,19 @@ char* verifier_zones_tuile(Tuile t) {
         tab[i] = '\0';  // initialisation de la case du tableau finale
         if (dirs[i] != t.C) {   // si la tuile n'est pas connectee
             if (dirs[i] != 'P' && dirs[i] != 'v') {     // on exclue les types 'pre' et 'village'
+                // verifie si la direction appartient a une zone complete, si oui on l'ajoute aux zones complètes
                 if (i == 0) { 
-                    checkN = verifier_zone_complete(t, 'N');    // verifie si la direction appartient a une zone complete
-                    if (checkN == 1) { tab[0] = 'N'; } 
+                    if (verifier_zone_complete(t, 'N') == 1) {
+                         tab[0] = 'N'; } 
                 } else if (i == 1) { 
-                    checkE = verifier_zone_complete(t, 'E');    // verifie si la direction appartient a une zone complete
-                    if (checkE == 1) { tab[1] = 'E'; } 
+                    if (verifier_zone_complete(t, 'E') == 1) {
+                         tab[1] = 'E'; } 
                 } else if (i == 2) { 
-                    checkS = verifier_zone_complete(t, 'S');    // verifie si la direction appartient a une zone complete 
-                    if (checkS == 1) { tab[2] = 'S'; } 
+                    if (verifier_zone_complete(t, 'S') == 1) {
+                         tab[2] = 'S'; } 
                 } else { 
-                    checkO = verifier_zone_complete(t, 'O');    // verifie si la direction appartient a une zone complete
-                    if (checkO == 1) { tab[3] = 'O'; } 
+                    if (verifier_zone_complete(t, 'O') == 1) {
+                         tab[3] = 'O'; } 
                 }
             }
         }
@@ -440,8 +492,8 @@ char* verifier_zones_tuile(Tuile t) {
     on ne renvoie qu'une d'elles. et dans le cas ou elles sont toutes deconnectees entre elles t.C seule forme toujours une zone complete. */
     tab[4] = '\0';  // initialisation de la case du tableau finale
     if (t.C != 'P' && t.C != 'v') {    // on exclue les types 'pre' et 'village'
-        checkC = verifier_zone_complete(t, 'C');    // verifie si la direction appartient a une zone complete
-        if (checkC == 1) { tab[4] = 'C'; }
+        // verifie si la direction appartient a une zone complete
+        if (verifier_zone_complete(t, 'C') == 1) { tab[4] = 'C'; }
     }
 
     return tab;

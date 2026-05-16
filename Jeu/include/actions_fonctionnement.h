@@ -8,6 +8,7 @@ void liberer_dv();
 void initialiser_dv();
 
 void liberer_plateau();
+void initialiser_tuile(int i,int j);
 void initialiser_plateau();
 void initialiser_joueur(Joueur* j);
 
@@ -18,7 +19,7 @@ int verifier_continuite(Tuile);
 void etendre_plateau(char);
 int verifier_meeple(Tuile, char);
 int verifier_zone_complete(Tuile, char);
-int verifier_zones_tuile(Tuile);
+char* verifier_zones_tuile(Tuile);
 void evaluer_zone();
 void retirer_meeple(Tuile);
 void ajouter_meeple(Tuile);
