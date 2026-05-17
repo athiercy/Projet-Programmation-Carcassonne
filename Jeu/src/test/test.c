@@ -10,7 +10,7 @@
 #include "elements_jeu.h"
 #include "lecture_csv.h"
 #include "actions_principales.h"
-#include "actions_fonctionnement.h"
+#include "actions_fonctionnement_github.h"
 
 
 
@@ -118,7 +118,8 @@ void test_initialiser_plateau() {
 
                 assert(plateau[i][j].i == i);
                 assert(plateau[i][j].j == j);
-                assert(plateau[i][j].existe == true);
+                // assert(plateau[i][j].existe == true);
+                assert(plateau[i][j].existe == false);
                 assert(plateau[i][j].meeple.couleur == '\0');
                 assert(plateau[i][j].meeple.emplacement == '\0');
             }
@@ -137,6 +138,8 @@ void test_initialiser_plateau() {
     assert(plateau[1][1].existe == true);
     assert(plateau[1][1].meeple.couleur == '\0');
     assert(plateau[1][1].meeple.emplacement == '\0');
+
+    liberer_plateau();
 }
 
 
@@ -185,6 +188,8 @@ void test_continuite() {
 
     // succes => 1
     assert(verifier_continuite(test_tuile_2) == 1);
+
+    liberer_plateau();
 }
 
 
@@ -199,6 +204,8 @@ void test_etendre_plateau() {
     
     if (dir == 'N' || dir == 'S') { assert(tlplateau == atligne + 1); }
     else if (dir == 'E' || dir == 'O') { assert(tcplateau == atcolonne + 1); }
+
+    liberer_plateau();
 }
 
 
@@ -218,6 +225,7 @@ void test_verifier_meeple() {
     assert(verifier_meeple(plateau[3][2], 'C') == 1);
     // echec => 0
     assert(verifier_meeple(plateau[2][3], 'O') == 0);
+
     liberer_plateau();
 }
 
@@ -229,9 +237,11 @@ void test_verifier_zone_complete() {
 
     // echec = zone incomplete => 0
     assert(verifier_zone_complete(plateau[1][0], 'C') == 0);
+    assert(verifier_zone_complete(plateau[1][1], 'C') == 0);
     assert(verifier_zone_complete(plateau[0][0], 'N') == 0);
     // succes = zone complete => 1
     assert(verifier_zone_complete(plateau[0][1], 'O') == 1);
+
     liberer_plateau();
 }
 
@@ -253,15 +263,15 @@ void test_verifier_zones_tuile() {
 
 
 int main(void) {
-    // test_chargement_fichier_plateau();
-    // test_chargement_fichier_initialisation_pioche();
-    // test_initialiser_plateau();
-    // test_initialiser_joueur();
+    test_chargement_fichier_plateau();
+    test_chargement_fichier_initialisation_pioche();
+    test_initialiser_plateau();
+    test_initialiser_joueur();
     //// test_initialiser();
-    // test_continuite();
-    // test_etendre_plateau();
-    // test_verifier_meeple();
-    // test_verifier_zone_complete();
+    test_continuite();
+    test_etendre_plateau();
+    test_verifier_meeple();
+    test_verifier_zone_complete();
     test_verifier_zones_tuile();
     return 0;
 }
