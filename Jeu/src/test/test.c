@@ -10,7 +10,7 @@
 #include "elements_jeu.h"
 #include "lecture_csv.h"
 #include "actions_principales.h"
-#include "actions_fonctionnement_github.h"
+#include "actions_fonctionnement.h"
 
 
 
@@ -144,6 +144,8 @@ void test_initialiser_plateau() {
 
 
 void test_initialiser_joueur() {
+    printf("----- TEST INITIALISATION JOUEUR ----- \n");
+
     Joueur joueur_test;
 
     initialiser_joueur(&joueur_test);
@@ -163,6 +165,8 @@ void test_initialiser() {   // je pense que ce test est inutile puisque l'on tes
 
 
 void test_continuite() {
+    printf("----- TEST CONTINUITE ----- \n");
+
     initialiser();  // pour initialiser le plateau puis l'utiliser
 
     Tuile test_tuile_1;
@@ -194,6 +198,8 @@ void test_continuite() {
 
 
 void test_etendre_plateau() {
+    printf("----- TEST ETENDRE PLATEAU ----- \n");
+
     initialiser();      // pour initialiser le plateau puis l'utiliser
     assert(tlplateau == 3);
     assert(tcplateau == 3);
@@ -262,6 +268,49 @@ void test_verifier_zones_tuile() {
 }
 
 
+void test_ajout_retrait_meeple() {
+    char *filename = "./../data/plateaux_tests/plateau_test_1.csv";
+    charger_fichier_csv_plateau(filename, &plateau, 5, 5);      // plateau test 1
+    tlplateau = 5;
+    tcplateau = 5;
+
+    printf("----- TEST AJOUT RETRAIT MEEPLE ----- \n");
+
+    // initialisation des 2 joueurs
+    printf("--> Joueur 1 : \n");
+    initialiser_joueur(&joueur_1);      // Jaune
+    printf("--> Joueur 2 : \n");
+    initialiser_joueur(&joueur_2);      // Vert
+
+    assert(joueur_1.reserve == 7);
+    assert(joueur_2.reserve == 7);
+
+    // ajout de 2 meeples des deux joueurs
+    ajouter_meeple(&plateau[0][4], 'C', 'J');
+    assert(plateau[0][4].meeple.emplacement == 'C');
+    assert(plateau[0][4].meeple.couleur == 'J');
+    assert(joueur_1.reserve == 6);
+
+    ajouter_meeple(&plateau[2][1], 'N', 'V');
+    assert(plateau[2][1].meeple.emplacement == 'N');
+    assert(plateau[2][1].meeple.couleur == 'V');
+    assert(joueur_2.reserve == 6);
+
+    // retrait de 2 meeples des deux joueurs
+    retirer_meeple(&plateau[0][4]);
+    assert(plateau[0][4].meeple.emplacement == '\0');
+    assert(plateau[0][4].meeple.couleur == '\0');
+    assert(joueur_1.reserve == 7);
+
+    retirer_meeple(&plateau[2][1]);
+    assert(plateau[2][1].meeple.emplacement == '\0');
+    assert(plateau[2][1].meeple.couleur == '\0');
+    assert(joueur_2.reserve == 7);
+
+    liberer_plateau();
+}
+
+
 int main(void) {
     test_chargement_fichier_plateau();
     test_chargement_fichier_initialisation_pioche();
@@ -273,5 +322,6 @@ int main(void) {
     test_verifier_meeple();
     test_verifier_zone_complete();
     test_verifier_zones_tuile();
+    test_ajout_retrait_meeple();
     return 0;
 }

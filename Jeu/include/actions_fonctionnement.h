@@ -16,14 +16,14 @@ void initialiser_joueur(Joueur* j);
 int tuile_existe(Tuile t);
 int case_existe_coordonnees(int i, int j);
 
-int verifier_continuite(Tuile);
-void etendre_plateau(char);
-int verifier_meeple(Tuile, char);
-int verifier_zone_complete(Tuile, char);
-char* verifier_zones_tuile(Tuile);
+int verifier_continuite(Tuile t);
+void etendre_plateau(char direction);
+int verifier_meeple(Tuile t, char direction);
+int verifier_zone_complete(Tuile t, char direction);
+char* verifier_zones_tuile(Tuile t);
 void evaluer_zone();
-void retirer_meeple(Tuile);
-void ajouter_meeple(Tuile);
+void retirer_meeple(Tuile *t);
+void ajouter_meeple(Tuile *t, char direction, char couleur);
 void evaluation_fin_partie();
 
 

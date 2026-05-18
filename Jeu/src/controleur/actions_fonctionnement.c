@@ -537,3 +537,26 @@ char* verifier_zones_tuile(Tuile t) {
 
     return tab;
 }
+
+
+
+
+void ajouter_meeple(Tuile *t, char direction, char couleur) {
+    (*t).meeple.emplacement = direction;
+    (*t).meeple.couleur = couleur;
+    // retirer un meeple dans la reserve du joueur dont c'est le tour
+    if (joueur_1.couleur == couleur) { joueur_1.reserve -= 1; }
+    else { joueur_2.reserve -= 1; }
+}
+
+
+
+
+void retirer_meeple(Tuile *t) {
+    (*t).meeple.emplacement = '\0';    // retirer le meeple de la tuile
+    char c = (*t).meeple.couleur;      // recuperer la couleur du meeple
+    (*t).meeple.couleur = '\0';    // retirer le meeple de la tuile
+    // remise du meeple dans la reserve du joueur correspondant
+    if (joueur_1.couleur == c) { joueur_1.reserve += 1; }   // la couleur du meeple qui etait sur la tuile est celle du joueur_1
+    else { joueur_2.reserve += 1; }   // la couleur du meeple qui etait sur la tuile est celle du joueur_2
+}
