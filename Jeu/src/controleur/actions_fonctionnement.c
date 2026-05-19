@@ -10,7 +10,7 @@
 
 // Variables globales declarees dans le fichier "elements_jeu.h" 
 
-struct tuile **plateau;
+Tuile **plateau;
 int tlplateau, tcplateau;
 char ***dv=NULL;     // 9 et 9, nombre de ligne max. et nombre de colonne max. respectivement
 int meme_fonction = 0;  // pour initialisation de la liste des directions deja visitees des tuiles. si on est toujours dans la meme fonction alors 
@@ -71,21 +71,18 @@ void liberer_plateau() {
     plateau = NULL;
 }
 
+void initialiser_tuile(Tuile **p,int i,int j){
+    p[i][j].N = '\0';
+    p[i][j].E = '\0';
+    p[i][j].S = '\0';
+    p[i][j].O = '\0';
+    p[i][j].C = '\0';
 
-
-
-void initialiser_tuile(int i, int j){
-    plateau[i][j].N = '\0';
-    plateau[i][j].E = '\0';
-    plateau[i][j].S = '\0';
-    plateau[i][j].O = '\0';
-    plateau[i][j].C = '\0';
-
-    plateau[i][j].i = i;
-    plateau[i][j].j = j;
-    plateau[i][j].existe = false;
-    plateau[i][j].meeple.couleur = '\0';
-    plateau[i][j].meeple.emplacement = '\0';
+    p[i][j].i = i;
+    p[i][j].j = j;
+    p[i][j].existe = false;
+    p[i][j].meeple.couleur = '\0';
+    p[i][j].meeple.emplacement = '\0';
 }
 
 
@@ -115,8 +112,7 @@ void initialiser_plateau() {
     for (int i = 0; i < 3; i++) {
         plateau[i] = (Tuile*)malloc(3 * sizeof(Tuile));
         for (int j = 0; j < 3; j++) {
-            // initialiser_tuile(i,j);
-            initialiser_tuile_2(i, j, &plateau);
+            initialiser_tuile(plateau,i,j);
         }
     }
 
@@ -134,18 +130,23 @@ void initialiser_plateau() {
     pioche[0].C = '\0';
 }
 
-
-
-
-void initialiser_joueur(Joueur *j) {
+void initialiser_joueur(Joueur *j){
     j->score = 0;
     j->reserve = 7;
-    printf("Choisir une couleur (R(ouge), J(aune), V(ert), B(leu), N(oir)) : ");
-    scanf("%c", &j->couleur);
-    getchar();
+    j->couleur = '\0';
+
+    bool couleur_invalide = !(j->couleur == 'R' || j->couleur == 'J' || j->couleur == 'V' || j->couleur == 'B' || j->couleur == 'N');
+    bool couleur_non_unique = joueur_1.couleur == joueur_2.couleur;
+    while (couleur_invalide || couleur_non_unique)
+
+    {
+        printf("Choisir une couleur (R(ouge), J(aune), V(ert), B(leu), N(oir)) : ");
+        scanf("%c", &j->couleur);
+        getchar();
+        couleur_invalide = !(j->couleur == 'R' || j->couleur == 'J' || j->couleur == 'V' || j->couleur == 'B' || j->couleur == 'N');
+        couleur_non_unique = joueur_1.couleur == joueur_2.couleur;
+    }
 }
-
-
 
 //renvoie 1 si tuile existe, sinon 0
 int tuile_existe(Tuile t) {
@@ -202,69 +203,51 @@ int verifier_continuite(Tuile t) {
 
 //rajoute une ligne ou une colonne dans la direction souhaitée
 void etendre_plateau(char direction) {
-    int atligne = tlplateau;        // ancienne taille ligne
-    int atcolonne = tcplateau;      // ancienne taille colonne
-    int ntligne = tlplateau + 1;    // nouvelle taille ligne
-    int ntcolonne = tcplateau + 1;  // nouvelle taille colonne
+    int ntligne = tlplateau + (direction == 'N'||direction == 'S');    // nouvelle taille ligne
+    int ntcolonne = tcplateau + (direction == 'E'||direction == 'O');  // nouvelle taille colonne
 
     // creer une nouvelle matrice de 1 colonne ou ligne de plus
     Tuile **nouveau_plateau;    // nouvelle matrice
-
-    if (direction == 'N' || direction == 'S') {
-        // allocation d'une nouvelle ligne
-        nouveau_plateau = (Tuile**)malloc(ntligne * sizeof(Tuile*));
-        for (int i = 0; i < ntligne; i++) {
-            nouveau_plateau[i] = (Tuile*)malloc(tcplateau * sizeof(Tuile));
-            // initialisation du nouveau plateau
-            for (int j = 0; j < tcplateau; j++) {
-                initialiser_tuile_2(i, j, &nouveau_plateau);
-            }
-        }
-        tlplateau = tlplateau + 1;
-
-    } else if (direction == 'E' || direction == 'O') {
-        // allocation d'une nouvelle colonne
-        nouveau_plateau = (Tuile**)malloc(tlplateau * sizeof(Tuile*));
-        for (int i = 0; i < tlplateau; i++) {
-            nouveau_plateau[i] = (Tuile*)malloc(ntcolonne * sizeof(Tuile));
-            // initialisation du nouveau plateau
-            for (int j = 0; j < ntcolonne; j++) {
-                initialiser_tuile_2(i, j, &nouveau_plateau);
-            }
-        }
-        tcplateau = tcplateau + 1;
+    // allocation des nouvelles lignes
+    nouveau_plateau = (Tuile**)malloc(ntligne * sizeof(Tuile*));
+    // allocation des nouvelles colonnes
+    for (int i = 0; i < ntligne; i++) {
+        nouveau_plateau[i] = (Tuile*)malloc(ntcolonne * sizeof(Tuile));
     }
 
+
     //initialisation du nouveau plateau
-    /*for (int i = 0; i < ntligne; i++) {
+    for (int i = 0; i < ntligne; i++) {
         for (int j = 0; j < ntcolonne; j++) {
-            initialiser_tuile(i, j);     // ça initialise le plateau "plateau" mais pas le nouveau plateau
+            initialiser_tuile(nouveau_plateau,i,j); 
         }
-    }*/
+    }
+
 
     // copie du plateau actuel dans cette nouvelle matrice
 
-    //si étendre au nord ou à l'est, decaler la copie
+    //si étendre au nord ou à l'ouest, decaler la copie
     int horizontal=0,vertical=0;
     if(direction == 'N')vertical++;
-    if(direction == 'E')horizontal++;
+    if(direction == 'O')horizontal++;
     
-    
-
-    for (int i = 0; i < atligne; i++) {
-        for (int j = 0; j < atcolonne; j++) {
-            // nouveau_plateau[i+horizontal][j+vertical] = plateau[i][j];
-            nouveau_plateau[i+vertical][j+horizontal] = plateau[i][j];
+    for (int i = 0; i < tlplateau; i++) {
+        for (int j = 0; j < tcplateau; j++) {
+            nouveau_plateau[i + vertical][j + horizontal] = plateau[i][j];
+            nouveau_plateau[i + vertical][j + horizontal].i = i + vertical;     //correction des coordonnées dans la Tuile
+            nouveau_plateau[i + vertical][j + horizontal].j = j + horizontal;
         }
     }
 
     // liberer l'ancien plateau
-    for (int j = 0; j < atligne; j++)
+    for (int j = 0; j < tlplateau; j++)
         free(plateau[j]);
     free(plateau);
 
     // attribuer a l'ancien plateau le nouveau plateau
     plateau = nouveau_plateau;
+    tlplateau=ntligne;
+    tcplateau=ntcolonne;
 }
 
 
@@ -277,13 +260,9 @@ int verifier_meeple(Tuile t, char direction) {
     int x = t.i;
     int y = t.j;
 
-    char dir_init;
-    int x_init, y_init;
-
     // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
     if (meme_fonction == 0) { 
         initialiser_dv(); meme_fonction = 1; 
-        dir_init = direction; x_init = x; y_init = y;   // pour savoir si on est dans le tout premier appel de la fonction, c'est ici qu'on reinitialisera 'meme_fonction'
     }
 
     //cas d'une abbaye
@@ -354,7 +333,6 @@ int verifier_meeple(Tuile t, char direction) {
 
     }
 
-    if (direction == dir_init && x == x_init && y == y_init) { meme_fonction = 0; }     // reinitialise 'meme_fonction'
     if (res1 == 1 || res2 == 1 || res3 == 1 || res4 == 1) { return 1; }     // un meeple a ete trouve lors d'une verification
     else { return 0; }  // aucun meeple n'a ete trouvee lors d'une verification
 }
@@ -369,15 +347,10 @@ int verifier_zone_complete(Tuile t, char direction) {
     int x = t.i;
     int y = t.j;
 
-    char dir_init;
-    int x_init, y_init;
-
     // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
     if (meme_fonction == 0) { 
         initialiser_dv(); meme_fonction = 1; 
-        dir_init = direction; x_init = x; y_init = y;   // pour savoir si on est dans le tout premier appel de la fonction, c'est ici qu'on reinitialisera 'meme_fonction'
     }
-
 
     //cas spécial d'une abbaye:
     if(direction=='C' && t.C=='A'){
@@ -397,7 +370,6 @@ int verifier_zone_complete(Tuile t, char direction) {
         }
     }
 
-
     //cas spécial d'un pré (les prés ne se complètent pas)
     if((direction=='N' && t.N=='P') ||
        (direction=='E' && t.E=='P') ||
@@ -408,7 +380,6 @@ int verifier_zone_complete(Tuile t, char direction) {
         return 0;
     }
 
-
     //cas des villes, routes, villages
 
     // terminaison quand out of bond
@@ -417,19 +388,14 @@ int verifier_zone_complete(Tuile t, char direction) {
         [0, tlplateau/tcplateau] est inexistante.
         donc 1 ou 2 directions d'une tuile au bord sont sur les bords du plateau et ont donc un voisin inexistant. 
     */
-    if ((x == 0 && direction == 'N') || (x == tlplateau && direction == 'S') || 
-        (y == 0 && direction == 'O') || (y == tcplateau && direction == 'E')) { 
-            return 0; 
-        }
+    if ((x == 0 && direction == 'N') || (x == tlplateau-1 && direction == 'S') || 
+        (y == 0 && direction == 'O') || (y == tcplateau-1 && direction == 'E')) { return 0; }
 
     //terminaison qd voisin nul
-    if ((direction == 'N' && plateau[x-1][y].S == '\0') ||
-        (direction == 'E' && plateau[x][y+1].O == '\0') ||
-        (direction == 'S' && plateau[x+1][y].N == '\0') ||
-        (direction == 'O' && plateau[x][y+1].E == '\0'))
-        {
-        return 0;
-    }
+    if(case_existe_coordonnees(x-1, y)&&(direction == 'N' && plateau[x-1][y].S == '\0')){return 0;}
+    if(case_existe_coordonnees(x, y+1)&&(direction == 'E' && plateau[x][y+1].O == '\0')){return 0;}
+    if(case_existe_coordonnees(x+1, y)&&(direction == 'S' && plateau[x+1][y].N == '\0')){return 0;}
+    if(case_existe_coordonnees(x, y-1)&&(direction == 'O' && plateau[x][y-1].E == '\0')){return 0;}
 
     // verification des voisins directs d'une direction d'une tuile
     if (direction == 'C' && dv[x][y][4] == '\0') {   // dv[x][y][4] == '\0' => la direction de cette tuile n'a pas deja ete visitee
@@ -440,48 +406,44 @@ int verifier_zone_complete(Tuile t, char direction) {
         if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_zone_complete(t, 'S'); }
         if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_zone_complete(t, 'O'); }
     } else if (direction == 'N' && dv[x][y][0] == '\0') {
-        dv[x][y][0] = 'N';   // ajout de cette direction dans la liste des directions deja visitees
-
-        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }   // une ville peut aussi etre nommee blason
-
+        dv[x][y][0] = 'N';
+        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }
         if (case_existe_coordonnees(x-1, y) == 1) {     // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.N == plateau[x-1][y].S) || (t.N == 'V' && plateau[x-1][y].S == 'B') || (t.N == 'B' && plateau[x-1][y].S == 'V')) {
                 res2 = verifier_zone_complete(plateau[x-1][y], 'S');
             }
         }
     } else if (direction == 'E' && dv[x][y][1] == '\0') {
-        dv[x][y][1] = 'E';   // ajout de cette direction dans la liste des directions deja visitees
-
-        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x, y+1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
+        
+        dv[x][y][1] = 'E';
+        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) {
+            res1 = verifier_zone_complete(t, 'C'); }
+        if (case_existe_coordonnees(x, y+1) == 1) { 
             if ((t.E == plateau[x][y+1].O) || (t.E == 'V' && plateau[x][y+1].O == 'B') || (t.E == 'B' && plateau[x][y+1].O == 'V')) {
                 res2 = verifier_zone_complete(plateau[x][y+1], 'O');
             }
         }
     } else if (direction == 'S' && dv[x][y][2] == '\0') {
-        dv[x][y][2] = 'S';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }   // une ville peut aussi etre nommee blason
+        dv[x][y][2] = 'S';
+        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }
 
-        if (case_existe_coordonnees(x+1, y) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
+        if (case_existe_coordonnees(x+1, y) == 1) {
             if ((t.S == plateau[x+1][y].N) || (t.S == 'V' && plateau[x+1][y].N == 'B') || (t.S == 'B' && plateau[x+1][y].N == 'V')) {
                 res2 = verifier_zone_complete(plateau[x+1][y], 'N');
             }
         }
     } else if (direction == 'O' && dv[x][y][3] == '\0') {
-        dv[x][y][3] = 'O';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x, y-1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
+        dv[x][y][3] = 'O';
+        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }
+        if (case_existe_coordonnees(x, y-1) == 1) {
             if ((t.O == plateau[x][y-1].E) || (t.O == 'V' && plateau[x][y-1].E == 'B') || (t.O == 'B' && plateau[x][y-1].E == 'V')) {
                 res2 = verifier_zone_complete(plateau[x][y-1], 'E');
             }
         }
     }
 
-    if (direction == dir_init && x == x_init && y == y_init) { meme_fonction = 0; }     // reinitialise 'meme_fonction'
     if ((res1 == 0) || (res2 == 0) || (res3 == 0) || (res4 == 0)) { return 0; }     // si l'une des directions a un voisin nul alors la zone est incomplete
     else { return 1; }
 }

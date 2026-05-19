@@ -8,8 +8,8 @@ void liberer_dv();
 void initialiser_dv();
 
 void liberer_plateau();
-void initialiser_tuile(int i, int j);
 void initialiser_tuile_2(int i, int j, Tuile*** p);
+void initialiser_tuile(Tuile **p,int i,int j);
 void initialiser_plateau();
 void initialiser_joueur(Joueur* j);
 

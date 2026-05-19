@@ -6,35 +6,37 @@
 #include "lecture_csv.h"
 
 
-struct tuile *pioche;
+Tuile *pioche;
 
 // Fonction : charge un fichier .csv et initialise la pioche
 // Paramètres : le nom du fichier
 void charger_fichier_csv(char* nom) {
     char row[50];  // une ligne dans le fichier
     int col = 0;    // une colonne dans le fichier
-    char dir[5][1] = {"", "", "", "", ""};  // pour stocker la première lettres de chaque paysage
+    char dir[5] = {0};  // pour stocker la première lettres de chaque paysage
 
     FILE* f = fopen(nom, "r");
     pioche = (Tuile*)malloc(72 * sizeof(Tuile));    // 72 tuiles dans la pioche
 
-    if (f != NULL) {
+    if (f) {
         for (int i = 0; i < 72; i++) {
             fgets(row, 50, f);      // recupere la ligne i du fichier csv
-            for (int j = 0; j < strlen(row)-1; j++) {   // parcours de la ligne lettre par lettre
-                if (row[j] == ',') {    // la virgule signifie qu'on change de colonne
-                    col++;
-                } else if (dir[col][0] == '\0') {   // pour s'assurer qu'on mette seulement la première lettre du paysage
-                    dir[col][0] = toupper(row[j]);      // lettre en majuscule
+            char* paysage = strtok(row, ", "); // les colonnes sont séparées par virgule
+            while(paysage){// parcours de la ligne mot par mot
+                if(!strcmp(paysage,"village")){
+                    dir[col]='v';
                 }
+                else dir[col] = toupper(paysage[0]);      // lettre en majuscule
+                paysage = strtok(NULL, ", ");
+                col++;
             }
 
             // ajout de chaque direction dans la tuile i de la pioche
-            pioche[i].N = dir[0][0];
-            pioche[i].E = dir[1][0];
-            pioche[i].S = dir[2][0];
-            pioche[i].O = dir[3][0];
-            pioche[i].C = dir[4][0];
+            pioche[i].N = dir[0];
+            pioche[i].E = dir[1];
+            pioche[i].S = dir[2];
+            pioche[i].O = dir[3];
+            pioche[i].C = dir[4];
 
             pioche[i].i = -1;   // position sur le plateau
             pioche[i].j = -1;   // position sur le plateau
@@ -43,13 +45,11 @@ void charger_fichier_csv(char* nom) {
             pioche[i].meeple.emplacement = '\0';
             
             col = 0;    // réinitialise l'indice de la colonne lors du passage à la ligne suivante
-            for (int j = 0; j < 5; j++) {   // réinitialisation du tableau des directions
-                dir[j][0] = '\0';
-            }
         }
+        fclose(f);
     } else { printf("f == NULL \n"); }
 
-    fclose(f);
+    
 }
 
 
@@ -57,7 +57,7 @@ void charger_fichier_csv(char* nom) {
 void charger_fichier_csv_plateau(char* nom, Tuile*** p, int ligs, int cols) {
     char row[50];  // une ligne dans le fichier
     int col = 0;    // une colonne dans le fichier
-    char dir[5][1] = {"", "", "", "", ""};  // pour stocker la première lettres de chaque paysage
+    char dir[5] = {0};  // pour stocker la première lettres de chaque paysage
 
     FILE* f = fopen(nom, "r");
     *p = (Tuile**)malloc(ligs * sizeof(Tuile*));
@@ -65,6 +65,7 @@ void charger_fichier_csv_plateau(char* nom, Tuile*** p, int ligs, int cols) {
         (*p)[i] = (Tuile*)malloc(cols * sizeof(Tuile));
     }
 
+    printf("Ouverture de : '%s'\n", nom);
     if (f != NULL) {
         for (int i = 0; i < ligs; i++) {
             for (int k = 0; k < cols; k++) {
@@ -72,31 +73,32 @@ void charger_fichier_csv_plateau(char* nom, Tuile*** p, int ligs, int cols) {
                 for (int j = 0; j < strlen(row)-1; j++) {   // parcours de la ligne lettre par lettre
                     if (row[j] == ',') {    // la virgule signifie qu'on change de colonne
                         col++;
-                    } else if (dir[col][0] == '\0') {   // pour s'assurer qu'on mette seulement la première lettre du paysage
-                        dir[col][0] = toupper(row[j]);      // lettre en majuscule
+                    } else if (dir[col] == '\0') {   // pour s'assurer qu'on mette seulement la première lettre du paysage
+                        dir[col] = toupper(row[j]);      // lettre en majuscule
                     }
                 }
 
                 // ajout de chaque direction dans la tuile (i, k) du plateau
-                (*p)[i][k].N = dir[0][0];
-                (*p)[i][k].E = dir[1][0];
-                (*p)[i][k].S = dir[2][0];
-                (*p)[i][k].O = dir[3][0];
-                (*p)[i][k].C = dir[4][0];
+                (*p)[i][k].N = dir[0];
+                (*p)[i][k].E = dir[1];
+                (*p)[i][k].S = dir[2];
+                (*p)[i][k].O = dir[3];
+                (*p)[i][k].C = dir[4];
 
                 (*p)[i][k].i = i;   // position sur le plateau
                 (*p)[i][k].j = k;   // position sur le plateau
-                (*p)[i][k].existe = true;   // n'existe pas sur le plateau
+                (*p)[i][k].existe = true;   // existe sur le plateau
                 (*p)[i][k].meeple.couleur = '\0';
                 (*p)[i][k].meeple.emplacement = '\0';
                 
                 col = 0;    // réinitialise l'indice de la colonne lors du passage à la ligne suivante
                 for (int j = 0; j < 5; j++) {   // réinitialisation du tableau des directions
-                    dir[j][0] = '\0';
+                    dir[j] = '\0';
                 }
             }
         }
+        fclose(f);
     } else { printf("f == NULL \n"); }
 
-    fclose(f);
+    
 }

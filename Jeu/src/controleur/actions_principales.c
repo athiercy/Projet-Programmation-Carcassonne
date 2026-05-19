@@ -11,8 +11,8 @@
 
 // Variables globales déclarées dans le fichier "elements_jeu.h" 
 
-struct joueur joueur_1;
-struct joueur joueur_2;
+Joueur joueur_1;
+Joueur joueur_2;
 
 
 /* ------------------------- DEROULEMENT DE LA PARTIE ------------------------- */
