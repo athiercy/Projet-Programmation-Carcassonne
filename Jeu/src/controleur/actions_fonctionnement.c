@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "elements_jeu.h"
-#include "actions_fonctionnement_github.h"
+#include "actions_fonctionnement.h"
 
 
 /* -------------------- DECLARATION DES VARIABLES GLOABLES -------------------- */
@@ -252,8 +252,15 @@ void etendre_plateau(char direction) {
 
 
 
-//renvoie 1 si on trouve un meeple, 0 sinon (mettre meme_fonction=0 avant utilisation)
+//renvoie 1 si on trouve un meeple, 0 sinon
 int verifier_meeple(Tuile t, char direction) {
+    meme_fonction=0;
+    int res=verifier_meeple_rec(t,direction);
+    meme_fonction=1;
+    return res;
+}
+
+int verifier_meeple_rec(Tuile t, char direction){
     int res1 = -1, res2 = -1, res3 = -1, res4 = -1;     // resultat des appels recursifs de la fonction
     
     // indice de la tuile actuelle
@@ -278,20 +285,20 @@ int verifier_meeple(Tuile t, char direction) {
 
         dv[x][y][4] = 'C';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = verifier_meeple(t, 'N'); }   // une ville peut aussi etre nommee blason
-        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = verifier_meeple(t, 'E'); }
-        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_meeple(t, 'S'); }
-        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_meeple(t, 'O'); }
+        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = verifier_meeple_rec(t, 'N'); }   // une ville peut aussi etre nommee blason
+        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = verifier_meeple_rec(t, 'E'); }
+        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_meeple_rec(t, 'S'); }
+        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_meeple_rec(t, 'O'); }
 
     } else if (direction == 'N' && dv[x][y][0] == '\0') {  //emplacement à vérifier au NORD et non visité
 
         dv[x][y][0] = 'N';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x-1, y) == 1) {     // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.N == plateau[x-1][y].S) || (t.N == 'V' && plateau[x-1][y].S == 'B') || (t.N == 'B' && plateau[x-1][y].S == 'V')) {
-                res2 = verifier_meeple(plateau[x-1][y], 'S');
+                res2 = verifier_meeple_rec(plateau[x-1][y], 'S');
             }
         }
 
@@ -299,11 +306,11 @@ int verifier_meeple(Tuile t, char direction) {
         
         dv[x][y][1] = 'E';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x, y+1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.E == plateau[x][y+1].O) || (t.E == 'V' && plateau[x][y+1].O == 'B') || (t.E == 'B' && plateau[x][y+1].O == 'V')) {
-                res2 = verifier_meeple(plateau[x][y+1], 'O');
+                res2 = verifier_meeple_rec(plateau[x][y+1], 'O');
             }
         }
 
@@ -311,11 +318,11 @@ int verifier_meeple(Tuile t, char direction) {
 
         dv[x][y][2] = 'S';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x+1, y) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.S == plateau[x+1][y].N) || (t.S == 'V' && plateau[x+1][y].N == 'B') || (t.S == 'B' && plateau[x+1][y].N == 'V')) {
-                res2 = verifier_meeple(plateau[x+1][y], 'N');
+                res2 = verifier_meeple_rec(plateau[x+1][y], 'N');
             }
         }
 
@@ -323,11 +330,11 @@ int verifier_meeple(Tuile t, char direction) {
 
         dv[x][y][3] = 'O';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_meeple(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x, y-1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.O == plateau[x][y-1].E) || (t.O == 'V' && plateau[x][y-1].E == 'B') || (t.O == 'B' && plateau[x][y-1].E == 'V')) {
-                res2 = verifier_meeple(plateau[x][y-1], 'E');
+                res2 = verifier_meeple_rec(plateau[x][y-1], 'E');
             }
         }
 
@@ -339,8 +346,15 @@ int verifier_meeple(Tuile t, char direction) {
 
 
 
-//renvoie 1 si la zone est complète, 0 sinon (mettre meme_fonction=0 avant utilisation)
+
+//renvoie 1 si la zone est complète, 0 sinon
 int verifier_zone_complete(Tuile t, char direction) {
+    meme_fonction=0;
+    int res = verifier_zone_complete_rec(t,direction);
+    meme_fonction=1;
+    return res;
+}
+int verifier_zone_complete_rec(Tuile t, char direction) {
     int res1 = -1, res2 = -1, res3 = -1, res4 = -1;     // resultat des appels recursifs de la fonction
     
     // indice de la tuile actuelle
@@ -401,45 +415,45 @@ int verifier_zone_complete(Tuile t, char direction) {
     if (direction == 'C' && dv[x][y][4] == '\0') {   // dv[x][y][4] == '\0' => la direction de cette tuile n'a pas deja ete visitee
         dv[x][y][4] = 'C';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = verifier_zone_complete(t, 'N'); }   // une ville peut aussi etre nommee blason
-        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = verifier_zone_complete(t, 'E'); }
-        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_zone_complete(t, 'S'); }
-        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_zone_complete(t, 'O'); }
+        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = verifier_zone_complete_rec(t, 'N'); }   // une ville peut aussi etre nommee blason
+        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = verifier_zone_complete_rec(t, 'E'); }
+        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_zone_complete_rec(t, 'S'); }
+        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_zone_complete_rec(t, 'O'); }
     } else if (direction == 'N' && dv[x][y][0] == '\0') {
         dv[x][y][0] = 'N';
-        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }
+        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_zone_complete_rec(t, 'C'); }
         if (case_existe_coordonnees(x-1, y) == 1) {     // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.N == plateau[x-1][y].S) || (t.N == 'V' && plateau[x-1][y].S == 'B') || (t.N == 'B' && plateau[x-1][y].S == 'V')) {
-                res2 = verifier_zone_complete(plateau[x-1][y], 'S');
+                res2 = verifier_zone_complete_rec(plateau[x-1][y], 'S');
             }
         }
     } else if (direction == 'E' && dv[x][y][1] == '\0') {
         
         dv[x][y][1] = 'E';
         if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) {
-            res1 = verifier_zone_complete(t, 'C'); }
+            res1 = verifier_zone_complete_rec(t, 'C'); }
         if (case_existe_coordonnees(x, y+1) == 1) { 
             if ((t.E == plateau[x][y+1].O) || (t.E == 'V' && plateau[x][y+1].O == 'B') || (t.E == 'B' && plateau[x][y+1].O == 'V')) {
-                res2 = verifier_zone_complete(plateau[x][y+1], 'O');
+                res2 = verifier_zone_complete_rec(plateau[x][y+1], 'O');
             }
         }
     } else if (direction == 'S' && dv[x][y][2] == '\0') {
 
         dv[x][y][2] = 'S';
-        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }
+        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_zone_complete_rec(t, 'C'); }
 
         if (case_existe_coordonnees(x+1, y) == 1) {
             if ((t.S == plateau[x+1][y].N) || (t.S == 'V' && plateau[x+1][y].N == 'B') || (t.S == 'B' && plateau[x+1][y].N == 'V')) {
-                res2 = verifier_zone_complete(plateau[x+1][y], 'N');
+                res2 = verifier_zone_complete_rec(plateau[x+1][y], 'N');
             }
         }
     } else if (direction == 'O' && dv[x][y][3] == '\0') {
 
         dv[x][y][3] = 'O';
-        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_zone_complete(t, 'C'); }
+        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_zone_complete_rec(t, 'C'); }
         if (case_existe_coordonnees(x, y-1) == 1) {
             if ((t.O == plateau[x][y-1].E) || (t.O == 'V' && plateau[x][y-1].E == 'B') || (t.O == 'B' && plateau[x][y-1].E == 'V')) {
-                res2 = verifier_zone_complete(plateau[x][y-1], 'E');
+                res2 = verifier_zone_complete_rec(plateau[x][y-1], 'E');
             }
         }
     }
@@ -473,16 +487,16 @@ char* verifier_zones_tuile(Tuile t) {
             if (dirs[i] != 'P' && dirs[i] != 'v') {     // on exclue les types 'pre' et 'village'
                 // verifie si la direction appartient a une zone complete, si oui on l'ajoute aux zones complètes
                 if (i == 0) { 
-                    if (verifier_zone_complete(t, 'N') == 1) {
+                    if (verifier_zone_complete_rec(t, 'N') == 1) {
                          tab[0] = 'N'; } 
                 } else if (i == 1) { 
-                    if (verifier_zone_complete(t, 'E') == 1) {
+                    if (verifier_zone_complete_rec(t, 'E') == 1) {
                          tab[1] = 'E'; } 
                 } else if (i == 2) { 
-                    if (verifier_zone_complete(t, 'S') == 1) {
+                    if (verifier_zone_complete_rec(t, 'S') == 1) {
                          tab[2] = 'S'; } 
                 } else { 
-                    if (verifier_zone_complete(t, 'O') == 1) {
+                    if (verifier_zone_complete_rec(t, 'O') == 1) {
                          tab[3] = 'O'; } 
                 }
             }
@@ -494,7 +508,7 @@ char* verifier_zones_tuile(Tuile t) {
     tab[4] = '\0';  // initialisation de la case du tableau finale
     if (t.C != 'P' && t.C != 'v') {    // on exclue les types 'pre' et 'village'
         // verifie si la direction appartient a une zone complete
-        if (verifier_zone_complete(t, 'C') == 1) { tab[4] = 'C'; }
+        if (verifier_zone_complete_rec(t, 'C') == 1) { tab[4] = 'C'; }
     }
 
     return tab;

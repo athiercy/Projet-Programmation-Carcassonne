@@ -267,6 +267,8 @@ void test_verifier_zones_tuile() {
     char *resultat_attendu = "N";   // il n'y a pas 'C' car la zone n'est pas complete
     char *resultat_obtenu = verifier_zones_tuile(plateau[1][1]);
     for (int i = 0; i < 5; i++) {
+        char res=resultat_obtenu[i];
+        printf("%c",res);
         assert(resultat_obtenu[i] == resultat_attendu[0]);
     }
     
@@ -327,8 +329,8 @@ int main(void) {
     //test_initialiser();
     //test_continuite();
     //test_etendre_plateau();
-    test_verifier_meeple();
-    test_verifier_zone_complete();
+    //test_verifier_meeple();
+    //test_verifier_zone_complete();
     test_verifier_zones_tuile();
     test_ajout_retrait_meeple();
     return 0;

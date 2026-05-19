@@ -23,7 +23,7 @@ void charger_fichier_csv(char* nom) {
             fgets(row, 50, f);      // recupere la ligne i du fichier csv
             char* paysage = strtok(row, ", "); // les colonnes sont séparées par virgule
             while(paysage){// parcours de la ligne mot par mot
-                if(!strcmp(paysage,"village")){
+                if(strcmp(paysage,"village")==0){
                     dir[col]='v';
                 }
                 else dir[col] = toupper(paysage[0]);      // lettre en majuscule
@@ -70,14 +70,15 @@ void charger_fichier_csv_plateau(char* nom, Tuile*** p, int ligs, int cols) {
         for (int i = 0; i < ligs; i++) {
             for (int k = 0; k < cols; k++) {
                 fgets(row, 50, f);      // recupere la ligne i du fichier csv
-                for (int j = 0; j < strlen(row)-1; j++) {   // parcours de la ligne lettre par lettre
-                    if (row[j] == ',') {    // la virgule signifie qu'on change de colonne
-                        col++;
-                    } else if (dir[col] == '\0') {   // pour s'assurer qu'on mette seulement la première lettre du paysage
-                        dir[col] = toupper(row[j]);      // lettre en majuscule
+                char* paysage = strtok(row, ", "); // les colonnes sont séparées par virgule
+                while(paysage){// parcours de la ligne mot par mot
+                    if(strcmp(paysage,"village")==0){
+                        dir[col]='v';
                     }
+                    else dir[col] = toupper(paysage[0]);      // lettre en majuscule
+                    paysage = strtok(NULL, ", ");
+                    col++;
                 }
-
                 // ajout de chaque direction dans la tuile (i, k) du plateau
                 (*p)[i][k].N = dir[0];
                 (*p)[i][k].E = dir[1];
