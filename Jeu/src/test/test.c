@@ -341,14 +341,7 @@ void test_affichage_tuile(){
     afficher_tuile(t);
 }
 
-void test_debut_partie(){
-    /*initialiser();
-    int i=piocher_tuile();
-    if (i!=-1){
-        afficher_tuile(i);
-        placer_tuile(i);
-    }*/
-    //afficher_aide();
+void test_debut_partie(){;
     system("clear");
     initialiser();
     taille_terminal();
@@ -356,10 +349,12 @@ void test_debut_partie(){
 
     afficher_plateau(0,0);
     int i=piocher_tuile();
-
-    placer_tuile(i);
-    afficher_plateau(0,0);
-
+    Tuile t;t.existe=true;
+    while(i!=-1&&t.existe){
+        t=placer_tuile(i);
+        afficher_plateau(0,0);
+        i=piocher_tuile();
+    }
 }
 
 int main(void) {
