@@ -22,6 +22,8 @@ int verifier_meeple_rec(Tuile t, char direction);
 int verifier_zone_complete(Tuile t, char direction);
 int verifier_zone_complete_rec(Tuile t, char direction);
 char* verifier_zones_tuile(Tuile t);
+int zone_points(Tuile t, char direction, char paysage);
+int zone_points_2(Tuile t, char direction);
 void evaluer_zone();
 void retirer_meeple(Tuile *t);
 void ajouter_meeple(Tuile *t, char direction, char couleur);
