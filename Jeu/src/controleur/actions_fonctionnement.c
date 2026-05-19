@@ -88,23 +88,6 @@ void initialiser_tuile(Tuile **p,int i,int j){
 
 
 
-void initialiser_tuile_2(int i, int j, Tuile*** p){
-    (*p)[i][j].N = '\0';
-    (*p)[i][j].E = '\0';
-    (*p)[i][j].S = '\0';
-    (*p)[i][j].O = '\0';
-    (*p)[i][j].C = '\0';
-
-    (*p)[i][j].i = i;
-    (*p)[i][j].j = j;
-    (*p)[i][j].existe = false;
-    (*p)[i][j].meeple.couleur = '\0';
-    (*p)[i][j].meeple.emplacement = '\0';
-}
-
-
-
-
 void initialiser_plateau() {
     tlplateau = 3;
     tcplateau = 3;
@@ -128,6 +111,7 @@ void initialiser_plateau() {
     pioche[0].S = '\0';
     pioche[0].O = '\0';
     pioche[0].C = '\0';
+    pioche[0].existe=true;
 }
 
 void initialiser_joueur(Joueur *j){
@@ -157,7 +141,7 @@ int tuile_existe(Tuile t) {
 
 
 
-// peut-etre qu'on a pas besoin de la composante "existe" finalement dans [struct tuile]
+//renvoie 1 si existe, sinon 0
 // verifie si une case existe sur le plateau en connaissant ses coordonnees
 //renvoie 0 si out of bounds du plateau, 1 sinon
 int case_existe_coordonnees(int i, int j) {
@@ -165,37 +149,33 @@ int case_existe_coordonnees(int i, int j) {
     return 1;
 }
 
+//simple fonction pour vérifier si direction1==direction2 (sans oublier les blasons)
+int continu(char direction1,char direction2){
+    return (direction1 == direction2 || (direction1 == 'V' && direction2 == 'B') || (direction1 == 'B' && direction2 == 'V'));
+}
 
-
-
+//1 si continu, sinon 0
 int verifier_continuite(Tuile t) {
     int x = t.i;    // indice de la tuile a verifier
     int y = t.j;
-
-    // indices des tuiles adjacentes sur le plateau
-    int pidxs[4][2] = {{x-1, y},    // tuile Nord
-                        {x, y+1},   // tuile Est
-                        {x+1, y},   // tuile Sud
-                        {x, y-1}};  // tuile Ouest
+    if(!case_existe_coordonnees(x,y)) return 0;
+    char pdirs[4]={0};
 
     // liste des des directions à regarder sur une des tuiles adjacentes
-    char pdirs[4] = {plateau[pidxs[0][0]][pidxs[0][1]].S,   // tuile Nord, on regarde direction Sud cette tuile
-                    plateau[pidxs[1][0]][pidxs[1][1]].O,    // tuile Est, on regarde direction Ouest cette tuile
-                    plateau[pidxs[2][0]][pidxs[2][1]].N,    // tuile Sud, on regarde direction Nord de cette tuile
-                    plateau[pidxs[3][0]][pidxs[3][1]].E};   // tuile Ouest, on regarde direction Est cette tuile
+    if(case_existe_coordonnees(x-1, y))pdirs[0]=plateau[x-1][y].S;// tuile Nord, on regarde direction Sud cette tuile
+    if(case_existe_coordonnees(x, y+1))pdirs[1]=plateau[x][y+1].O;// tuile Est, on regarde direction Ouest cette tuile
+    if(case_existe_coordonnees(x+1, y))pdirs[2]=plateau[x+1][y].N;// tuile Sud, on regarde direction Nord de cette tuile
+    if(case_existe_coordonnees(x, y-1))pdirs[3]=plateau[x][y-1].E;// tuile Ouest, on regarde direction Est cette tuile
 
     char tdirs[4] = {t.N, t.E, t.S, t.O};   // liste des directions de la tuile a verifier
 
-    int i = 0;
-    while (i < 4) {     // parcours des 4 tuiles adjacentes
-        Tuile p = plateau[pidxs[i][0]][pidxs[i][1]];    // une des tuiles adjacentes
-        // si la direction de cette tuile adjacente est nulle (cas ou il n'y a pas encore de tuile placee a cette endroit) 
-        // ou bien si cette tuile n'existe pas sur le plateau, sauter cette tuile
-        if (pdirs[i] == '\0' || tuile_existe(p) == 0) { i++; }
-        else if (tdirs[i] != pdirs[i]) { return 0; }    // si la direction de la tuile a verifier != la direction de la tuile adjacente, alors la tuile a verifiee ne suis PAS la continuite de l'illustration
-        else { i++; }   // si la direction de la tuile a verifier == la direction de la tuile adjacente, continuer la verification
+    for(int i=0;i<4;i++){
+        if(!continu(tdirs[i],pdirs[i])&&pdirs[i]!='\0'){
+            // si la direction de la tuile a verifier != la direction de la tuile adjacente, alors la tuile a verifier ne suis PAS la continuite de l'illustration
+            //si la direction de cette tuile adjacente est non nulle (cas ou il n'y a pas encore de tuile placee a cette endroit) 
+            return 0;
+        }
     }
-
     return 1;   // si tout c'est bien passe, alors la tuile a verifier suis la continuite de l'illustration
 }
 

@@ -38,7 +38,7 @@ void charger_fichier_csv(char* nom) {
             pioche[i].O = dir[3];
             pioche[i].C = dir[4];
 
-            pioche[i].i = -1;   // position sur le plateau
+            pioche[i].i = i;   // position dans la pioche
             pioche[i].j = -1;   // position sur le plateau
             pioche[i].existe = false;   // n'existe pas sur le plateau
             pioche[i].meeple.couleur = '\0';

@@ -6,11 +6,13 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <time.h> //pour srand
 
 #include "elements_jeu.h"
 #include "lecture_csv.h"
 #include "actions_principales.h"
 #include "actions_fonctionnement.h"
+#include "interface.h"
 
 
 
@@ -85,7 +87,7 @@ void test_chargement_fichier_initialisation_pioche() {
             }
 
             // test les autres composantes de la tuile
-            assert(pioche[i].i == -1);
+            assert(pioche[i].i == i);
             assert(pioche[i].j == -1);
             assert(pioche[i].existe == false);
             assert(pioche[i].meeple.couleur == '\0');
@@ -321,7 +323,47 @@ void test_ajout_retrait_meeple() {
 }
 
 
+void test_affichage_tuile(){
+    Tuile t;
+    t.N = 'V';
+    t.E = 'R';
+    t.S = 'R';
+    t.O = 'v';
+    t.C = 'M';
+
+    t.i = 0;
+    t.j = 0;
+    t.existe = false;
+    t.meeple.couleur = '\0';
+    t.meeple.emplacement = '\0';
+    afficher_tuile(t);
+    tourner_tuile(&t);
+    afficher_tuile(t);
+}
+
+void test_debut_partie(){
+    /*initialiser();
+    int i=piocher_tuile();
+    if (i!=-1){
+        afficher_tuile(i);
+        placer_tuile(i);
+    }*/
+    //afficher_aide();
+    system("clear");
+    initialiser();
+    taille_terminal();
+    printf("%d %d\n",terminal_rows,terminal_cols);
+
+    afficher_plateau(0,0);
+    int i=piocher_tuile();
+
+    placer_tuile(i);
+    afficher_plateau(0,0);
+
+}
+
 int main(void) {
+    srand(time(NULL));
     //test_chargement_fichier_plateau();
     //test_chargement_fichier_initialisation_pioche();
     //test_initialiser_plateau();
@@ -331,7 +373,9 @@ int main(void) {
     //test_etendre_plateau();
     //test_verifier_meeple();
     //test_verifier_zone_complete();
-    test_verifier_zones_tuile();
-    test_ajout_retrait_meeple();
+    //test_verifier_zones_tuile();
+    //test_ajout_retrait_meeple();
+    //test_affichage_tuile();
+    test_debut_partie();
     return 0;
 }
