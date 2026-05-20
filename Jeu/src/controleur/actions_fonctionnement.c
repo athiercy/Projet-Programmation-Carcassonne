@@ -120,7 +120,10 @@ void initialiser_joueur(Joueur *j){
     j->couleur = '\0';
 
     bool couleur_invalide = !(j->couleur == 'R' || j->couleur == 'J' || j->couleur == 'V' || j->couleur == 'B' || j->couleur == 'N');
-    bool couleur_non_unique = joueur_1.couleur == joueur_2.couleur;
+    // si c'est le joueur_1 qui choisit on n'a pas besoin de comparer, par contre si c'est le joueur_2
+    // on compare la couleur avec le joueur_1
+    bool couleur_non_unique = (j == &joueur_2) ? (joueur_1.couleur == joueur_2.couleur) : 0;
+
     while (couleur_invalide || couleur_non_unique)
 
     {
@@ -128,7 +131,7 @@ void initialiser_joueur(Joueur *j){
         scanf("%c", &j->couleur);
         getchar();
         couleur_invalide = !(j->couleur == 'R' || j->couleur == 'J' || j->couleur == 'V' || j->couleur == 'B' || j->couleur == 'N');
-        couleur_non_unique = joueur_1.couleur == joueur_2.couleur;
+        couleur_non_unique = (j == &joueur_2) ? (joueur_1.couleur == joueur_2.couleur) : 0;
     }
 }
 
