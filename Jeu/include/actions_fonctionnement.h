@@ -39,7 +39,7 @@ int meme_zone_rec(Tuile t, char direction1,char direction2,Tuile* adresse_tuile)
 
 
 int zone_points(Tuile t, char direction);
-int zone_points_rec(Tuile t, char direction);
+int zone_points_rec(Tuile t, char direction,char*** dv_dif);
 void evaluer_zone();
 void evaluation_fin_partie();
 

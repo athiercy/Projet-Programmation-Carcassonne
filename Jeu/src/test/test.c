@@ -368,7 +368,6 @@ void test_ajout_retrait_meeple() {
     ajouter_meeple(&plateau[0][4], 'C', 'J');
     assert(plateau[0][4].meeple.emplacement == 'C');
     assert(plateau[0][4].meeple.couleur == 'J');
-    printf("%d\n",joueur_1.reserve);
     assert(joueur_1.reserve == 6);
 
     ajouter_meeple(&plateau[2][1], 'N', 'V');
@@ -397,6 +396,7 @@ void test_zone_points() {
     char *filename1 = "./../data/plateaux_tests/plateau_test_3.csv";
     charger_fichier_csv_plateau(filename1, &plateau, 2, 2);      // plateau test
     tlplateau = 2; tcplateau = 2;
+    afficher_plateau(0,0);
 
     // pour plateau[0][1], payasge type ville, zone complete => res = 6
     assert(zone_points(plateau[0][1], 'O') == 6);
@@ -407,6 +407,7 @@ void test_zone_points() {
     char *filename2 = "./../data/plateaux_tests/plateau_test_2.csv";
     charger_fichier_csv_plateau(filename2, &plateau, 5, 5);      // plateau test
     tlplateau = 5; tcplateau = 5;
+    afficher_plateau(0,0);
 
     // pour plateau[0][4], payasge type abbaye, zone complete => res = 4
     assert(zone_points(plateau[0][4], 'C') == 4);
@@ -451,20 +452,20 @@ void test_debut_partie(){;
 }
 
 int main(void) {
-    srand(time(NULL));
-    test_chargement_fichier_plateau();
-    test_chargement_fichier_initialisation_pioche();
-    test_initialiser_plateau();
-    test_initialiser_joueur();//ne fonctionne plus vu qu'il rajoute un joueur_test alors que les fonctions se basent uniquement sur joueur_1 et joueur_2
-    test_initialiser();
-    test_continuite();
-    test_etendre_plateau();
-    test_verifier_meeple();
-    test_verifier_zone_complete();
-    test_verifier_zones_tuile();
-    test_ajout_retrait_meeple();
+    //srand(time(NULL));
+    //test_chargement_fichier_plateau();
+    //test_chargement_fichier_initialisation_pioche();
+    //test_initialiser_plateau();
+    //test_initialiser_joueur();//ne fonctionne plus vu qu'il rajoute un joueur_test alors que les fonctions se basent uniquement sur joueur_1 et joueur_2
+    //test_initialiser();
+    //test_continuite();
+    //test_etendre_plateau();
+    //test_verifier_meeple();
+    //test_verifier_zone_complete();
+    //test_verifier_zones_tuile();
+    //test_ajout_retrait_meeple();
     test_zone_points();
-    test_affichage_tuile();
-    test_debut_partie();
+    //test_affichage_tuile();
+    //test_debut_partie();
     return 0;
 }

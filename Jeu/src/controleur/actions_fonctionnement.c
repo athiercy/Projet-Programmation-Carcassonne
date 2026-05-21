@@ -12,7 +12,7 @@
 
 Tuile **plateau;
 int tlplateau, tcplateau;
-char ***dv=NULL;     // 9 et 9, nombre de ligne max. et nombre de colonne max. respectivement
+char ***dv=NULL;     // tableau de même taille que plateau, pour noter les directions déjà visitées
 int meme_fonction = 0;  // pour initialisation de la liste des directions deja visitees des tuiles. si on est toujours dans la meme fonction alors 
                         // on initialise sinon on n'initialise pas
 
@@ -316,9 +316,9 @@ void etendre_plateau(char direction) {
 
 //renvoie 1 si on trouve un meeple, 0 sinon
 int verifier_meeple(Tuile t, char direction) {
-    meme_fonction=0;
+    initialiser_dv();
     int res=verifier_meeple_rec(t,direction);
-    meme_fonction=1;
+    liberer_dv();
     return res;
 }
 
@@ -328,11 +328,6 @@ int verifier_meeple_rec(Tuile t, char direction){
     // indice de la tuile actuelle
     int x = t.i;
     int y = t.j;
-
-    // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
-    if (meme_fonction == 0) { 
-        initialiser_dv(); meme_fonction = 1; 
-    }
 
     //cas d'une abbaye
     if(direction=='C' && t.C=='A') {return 0;}
@@ -347,59 +342,54 @@ int verifier_meeple_rec(Tuile t, char direction){
 
         dv[x][y][4] = 'C';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = verifier_meeple_rec(t, 'N'); }   // une ville peut aussi etre nommee blason
-        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = verifier_meeple_rec(t, 'E'); }
-        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = verifier_meeple_rec(t, 'S'); }
-        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = verifier_meeple_rec(t, 'O'); }
+        if (continu(t.C,t.N)) { res1 = verifier_meeple_rec(t, 'N'); }
+        if (continu(t.C,t.E)) { res2 = verifier_meeple_rec(t, 'E'); }
+        if (continu(t.C,t.S)) { res3 = verifier_meeple_rec(t, 'S'); }
+        if (continu(t.C,t.O)) { res4 = verifier_meeple_rec(t, 'O'); }
 
-    } else if (direction == 'N' && dv[x][y][0] == '\0') {  //emplacement à vérifier au NORD et non visité
-
-        dv[x][y][0] = 'N';   // ajout de cette direction dans la liste des directions deja visitees
-
-        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x-1, y) == 1) {     // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.N == plateau[x-1][y].S) || (t.N == 'V' && plateau[x-1][y].S == 'B') || (t.N == 'B' && plateau[x-1][y].S == 'V')) {
-                res2 = verifier_meeple_rec(plateau[x-1][y], 'S');
+    } else if (direction == 'N' && dv[x][y][0] == '\0') {//direction non visitée
+        dv[x][y][0] = 'N';//ajout à la liste des directions visitées
+        if (continu(t.N,t.C)) {//Centre=direction
+            res1 = verifier_meeple_rec(t, 'C'); }
+        if(case_existe_coordonnees(x-1,y)){
+            Tuile casenord= plateau[x-1][y];
+            if (continu(t.N,casenord.S)) {//direction = direction inverse de la case voisine
+                res2 = verifier_meeple_rec(casenord, 'S');
             }
         }
 
-    } else if (direction == 'E' && dv[x][y][1] == '\0') {  //emplacement à vérifier à l'EST et non visité
+    } else if (direction == 'E' && dv[x][y][1] == '\0') {
+        dv[x][y][1] = 'E';
+        if (continu(t.E,t.C)) {
+            res1 = verifier_meeple_rec(t, 'C'); }
+        if(case_existe_coordonnees(x,y+1)){
+            Tuile caseest= plateau[x][y+1]; 
+            if (continu(t.E,caseest.O)) {
+                res2 = verifier_meeple_rec(caseest, 'O');
+            }
+        }
+
+    } else if (direction == 'S' && dv[x][y][2] == '\0') {
+        dv[x][y][2] = 'S';
+        if (continu(t.S,t.C)) { 
+            res1 = verifier_meeple_rec(t, 'C'); }
+        if(case_existe_coordonnees(x+1,y)){
+            Tuile casesud= plateau[x+1][y];
+            if (continu(t.S,casesud.N)) {
+                res2 = verifier_meeple_rec(casesud, 'N');
+            }
+    }
         
-        dv[x][y][1] = 'E';   // ajout de cette direction dans la liste des directions deja visitees
-
-        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x, y+1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.E == plateau[x][y+1].O) || (t.E == 'V' && plateau[x][y+1].O == 'B') || (t.E == 'B' && plateau[x][y+1].O == 'V')) {
-                res2 = verifier_meeple_rec(plateau[x][y+1], 'O');
+    } else if (direction == 'O' && dv[x][y][3] == '\0') {
+        dv[x][y][3] = 'O';
+        if (continu(t.O,t.C)) { 
+            res1 = verifier_meeple_rec(t, 'C'); }
+        if(case_existe_coordonnees(x,y-1)){
+            Tuile caseouest= plateau[x][y-1];
+            if (continu(t.O,caseouest.E)) {
+                res2 = verifier_meeple_rec(caseouest, 'E');
             }
         }
-
-    } else if (direction == 'S' && dv[x][y][2] == '\0') {  //emplacement à vérifier au SUD et non visité
-
-        dv[x][y][2] = 'S';   // ajout de cette direction dans la liste des directions deja visitees
-
-        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x+1, y) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.S == plateau[x+1][y].N) || (t.S == 'V' && plateau[x+1][y].N == 'B') || (t.S == 'B' && plateau[x+1][y].N == 'V')) {
-                res2 = verifier_meeple_rec(plateau[x+1][y], 'N');
-            }
-        }
-
-    } else if (direction == 'O' && dv[x][y][3] == '\0') {  //emplacement à vérifier à l'OUEST et non visité
-
-        dv[x][y][3] = 'O';   // ajout de cette direction dans la liste des directions deja visitees
-
-        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = verifier_meeple_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x, y-1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.O == plateau[x][y-1].E) || (t.O == 'V' && plateau[x][y-1].E == 'B') || (t.O == 'B' && plateau[x][y-1].E == 'V')) {
-                res2 = verifier_meeple_rec(plateau[x][y-1], 'E');
-            }
-        }
-
     }
 
     if (res1 == 1 || res2 == 1 || res3 == 1 || res4 == 1) { return 1; }     // un meeple a ete trouve lors d'une verification
@@ -522,9 +512,10 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
 //renvoie 1 si direction1 et direction2 dont partie de la même zone, 0 sinon
 int meme_zone(Tuile t, char direction1,char direction2) {
     initialiser_dv();
+    if(continu(direction1,direction2)) return 0; //si ils ne font pas partie du même type de paysage, on arrête immédiatement
     Tuile* adresse_tuile=&plateau[t.i][t.j];
     int res = meme_zone_rec(t,direction1,direction2,adresse_tuile);
-    meme_fonction=1;
+    liberer_dv();
     return res;
 }
 int meme_zone_rec(Tuile t, char direction1,char direction2,Tuile* adresse_tuile) {
@@ -534,8 +525,8 @@ int meme_zone_rec(Tuile t, char direction1,char direction2,Tuile* adresse_tuile)
     int x = t.i;
     int y = t.j;
 
-    //abbaye
-    if(*obtenir_direction(&t,direction1)=='A'){return 0;}
+    //abbaye, 
+    if(*obtenir_direction(&t,direction1)=='A'||*obtenir_direction(adresse_tuile,direction2)=='A'){return 0;}
     
     //prés et villages déjà retirés dans verifier_zone_complete
 
@@ -550,12 +541,6 @@ int meme_zone_rec(Tuile t, char direction1,char direction2,Tuile* adresse_tuile)
     */
     if ((x == 0 && direction1 == 'N') || (x == tlplateau-1 && direction1 == 'S') || 
         (y == 0 && direction1 == 'O') || (y == tcplateau-1 && direction1 == 'E')) { return 0; }
-
-    //terminaison qd voisin nul
-    if(case_existe_coordonnees(x-1, y)&&(direction1 == 'N' && plateau[x-1][y].S == '\0')){return 0;}
-    if(case_existe_coordonnees(x, y+1)&&(direction1 == 'E' && plateau[x][y+1].O == '\0')){return 0;}
-    if(case_existe_coordonnees(x+1, y)&&(direction1 == 'S' && plateau[x+1][y].N == '\0')){return 0;}
-    if(case_existe_coordonnees(x, y-1)&&(direction1 == 'O' && plateau[x][y-1].E == '\0')){return 0;}
 
     // verification des voisins directs d'une direction d'une tuile
     if (direction1 == 'C' && dv[x][y][4] == '\0') {   // dv[x][y][4] == '\0' => la direction de cette tuile n'a pas deja ete visitee
@@ -658,8 +643,7 @@ void ajouter_meeple(Tuile *t, char direction, char couleur) {
     (*t).meeple.emplacement = direction;
     (*t).meeple.couleur = couleur;
     // retirer un meeple dans la reserve du joueur dont c'est le tour
-    if (joueur_1.couleur == couleur) { joueur_1.reserve -= 1; }
-    else { joueur_2.reserve -= 1; }
+    (joueur_1.couleur == couleur) ? (joueur_1.reserve -= 1) : (joueur_2.reserve -= 1);
 }
 
 
@@ -670,8 +654,7 @@ void retirer_meeple(Tuile *t) {
     char c = (*t).meeple.couleur;      // recuperer la couleur du meeple
     (*t).meeple.couleur = '\0';    // retirer le meeple de la tuile
     // remise du meeple dans la reserve du joueur correspondant
-    if (joueur_1.couleur == c) { joueur_1.reserve += 1; }   // la couleur du meeple qui etait sur la tuile est celle du joueur_1
-    else { joueur_2.reserve += 1; }   // la couleur du meeple qui etait sur la tuile est celle du joueur_2
+    (joueur_1.couleur == c) ? (joueur_1.reserve += 1) : (joueur_2.reserve += 1);
 }
 
 
@@ -679,171 +662,145 @@ void retirer_meeple(Tuile *t) {
 
 // retourne le nombre de points gagnes pour une zone complete
 int zone_points(Tuile t, char direction) {
-    meme_fonction = 0;
-    int res = zone_points_rec(t, direction);
-    meme_fonction = 1;
+    //zone_points_rec appelle verifier_zone_complete qui apelle dv, donc on doit créer un autre dv
+    char ***dv_dif = (char***)malloc(tlplateau * sizeof(char**));      // ligne
+    for (int i = 0; i < tlplateau; i++) {
+        dv_dif[i] = (char**)malloc(tcplateau * sizeof(char*));  // colonne
+        for (int j = 0; j < tcplateau; j++) {
+            dv_dif[i][j] = (char*)malloc(5 * sizeof(char));    // tableau de 5 caracteres
+            for (int k = 0; k < 5; k++) {
+                dv_dif[i][j][k] = '\0';
+            }
+        }
+    }
+    int res=zone_points_rec(t,direction,dv_dif);
+    for (int j = 0; j < tlplateau; j++) {
+        for (int k = 0; k < tcplateau; k++) {
+            free(dv_dif[j][k]);
+        }
+        free(dv_dif[j]);
+    }
+    free(dv_dif);
+    dv_dif = NULL;
     return res;
 }
 
 
 
-
-int zone_points_rec(Tuile t, char direction) {
-    int res = 0, res1 = 0, res2 = 0, res3 = 0, res4 = 0;     // resultat des appels recursifs de la fonction
-    int res_abbaye = 8;     // on ajoutera +1 si il y a bien les 8 tuiles autour
+//gain des points
+/*
+Rappel:
+- route : 1pt/tuile
+- ville :
+    - si complète : 2pt/tuile +2pts si blason
+    - si incomplète : 1pt/tuile +1pt si blason
+- abbaye : 1pt pour la tuile centrale+ 1 par voisin (donc +1 pour chacune des 9 tuiles comptées présente)
+- pré : 3pts par ville traitée complète autour, traité à part
+- village : niet
+*/
+int zone_points_rec(Tuile t, char direction,char*** dv_dif) {
+    int res = 0;//points de la case
+    int res1 = 0, res2 = 0, res3 = 0, res4 = 0;     // resultat des appels recursifs de la fonction
     
     // indice de la tuile actuelle
     int x = t.i;
     int y = t.j;
 
-    
-    // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
-    if (meme_fonction == 0) { 
-        initialiser_dv(); meme_fonction = 1; 
-    }
-
-
-    // terminaison quand out of bond
-    /* 
-        les tuiles qui sont au bord du plateau auront forcement un voisin inexistant puisque la tuile tel que x et y n'appartiennent pas à l'intervalle
-        [0, tlplateau/tcplateau] est inexistante.
-        donc 1 ou 2 directions d'une tuile au bord sont sur les bords du plateau et ont donc un voisin inexistant. 
-    */
-    if ((x == 0 && direction == 'N') || (x == tlplateau-1 && direction == 'S') || 
-        (y == 0 && direction == 'O') || (y == tcplateau-1 && direction == 'E')) {
-            return 0; 
-        }
-
-    //terminaison qd voisin nul
-    if ((direction == 'N' && plateau[x-1][y].S == '\0') ||
-        (direction == 'E' && plateau[x][y+1].O == '\0') ||
-        (direction == 'S' && plateau[x+1][y].N == '\0') ||
-        (direction == 'O' && plateau[x][y-1].E == '\0')) {
-        return 0;
-    }
-
-
     //cas spécial d'une abbaye:
     if (direction == 'C' && t.C == 'A') {
+        int res_abbaye = 0;     // on ajoutera +1 par tuile
         int dir[3]={-1,0,1};
         for(int i=0;i<3;i++){
             for(int j=0;j<3;j++){
-                if (case_existe_coordonnees(x + dir[i], y + dir[j]) == 1) {
-                    if(plateau[x+dir[i]][y+dir[j]].existe==false) {
-                        res_abbaye -= 1;
+                if (case_existe_coordonnees(x + dir[i], y + dir[j])) {
+                    if(plateau[x+dir[i]][y+dir[j]].existe==true) {
+                        res_abbaye += 1;
                     }
-                } else {
-                    res_abbaye -= 1;
                 }
             }
         }
-        meme_fonction = 0;      // puisque il n'y a pas de recurrence dans cette verification
-        return res_abbaye + 1;  // tuile centrale + les tuiles autour
+        return res_abbaye;  // tuile centrale + les tuiles autour
     }
 
-    //cas spécial d'un pré (les prés ne se complètent pas)
-    if((direction=='N' && t.N=='P') ||
-       (direction=='E' && t.E=='P') ||
-       (direction=='S' && t.S=='P') ||
-       (direction=='O' && t.O=='P') ||
-       (direction=='C' && t.C=='P')
-    ){
+    //cas d'un pré ou d'un village (les prés se complètent à part)
+    if(*obtenir_direction(&t,direction)=='P' || *obtenir_direction(&t,direction)=='v'){
         return 0;
     }
 
+    // on ajoute le nombre de points que rapporte la tuile actuelle
+    //il ne reste que les routes et villes
+    if((direction == 'N' && dv_dif[x][y][0] == '\0')||
+        (direction == 'E' && dv_dif[x][y][1] == '\0')||
+        (direction == 'S' && dv_dif[x][y][2] == '\0')||
+        (direction == 'O' && dv_dif[x][y][3] == '\0')||
+        (direction == 'C' && dv_dif[x][y][4] == '\0')){ //si non visité
+        if (*obtenir_direction(&t,direction) == 'R') { res = 1; }
+        else{
+            //c'est forcément une ville
+            res=1;
+            if (*obtenir_direction(&t,direction)== 'B') res++;
+            if(verifier_zone_complete(t,direction)) res*=2; //quand la zone est complete on double les points
+        }
+    }
 
-    //cas des villes, routes, villages
+    //cas des villes, routes
     // comptage des points
-    if (direction == 'C' && dv[x][y][4] == '\0') {
+    if (direction == 'C' && dv_dif[x][y][4] == '\0') {
 
-        dv[x][y][4] = 'C';
-
-        // on ajoute le nombre de points que rapporte la tuile actuelle
-        if (t.C == 'R') { res = 1; }
-        else if (t.C == 'V') { res = 2; }
-        else if (t.C == 'B') { res = 2; }
-        else { res = 0; }
-
-        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = zone_points_rec(t, 'N'); }   // une ville peut aussi etre nommee blason
-        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = zone_points_rec(t, 'E'); }
-        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = zone_points_rec(t, 'S'); }
-        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = zone_points_rec(t, 'O'); }
-
-    } else if (direction == 'N' && dv[x][y][0] == '\0') {
-
-        dv[x][y][0] = 'N';
-
-        // on ajoute le nombre de points que rapporte la tuile actuelle
-        if (t.N == 'R') { res = 1; }
-        else if (t.N == 'V') { res = 2; }
-        else if (t.N == 'B') { res = 2; }
-        else { res = 0; }
-
-        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x-1, y) == 1) {     // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.N == plateau[x-1][y].S) || (t.N == 'V' && plateau[x-1][y].S == 'B') || (t.N == 'B' && plateau[x-1][y].S == 'V')) {
-                res2 = zone_points_rec(plateau[x-1][y], 'S');
-            }
-        }
-
-    } else if (direction == 'E' && dv[x][y][1] == '\0') {
-
-        dv[x][y][1] = 'E';
-
-        // on ajoute le nombre de points que rapporte la tuile actuelle
-        if (t.E == 'R') { res = 1; }
-        else if (t.E == 'V') { res = 2; }
-        else if (t.E == 'B') { res = 2; }
-        else { res = 0; }
-
-        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x, y+1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.E == plateau[x][y+1].O) || (t.E == 'V' && plateau[x][y+1].O == 'B') || (t.E == 'B' && plateau[x][y+1].O == 'V')) {
-                res2 = zone_points_rec(plateau[x][y+1], 'O');
-            }
-        }
-
-    } else if (direction == 'S' && dv[x][y][2] == '\0') {
-
-        dv[x][y][2] = 'S';
-
-        // on ajoute le nombre de points que rapporte la tuile actuelle
-        if (t.S == 'R') { res = 1; }
-        else if (t.S == 'V') { res = 2; }
-        else if (t.S == 'B') { res = 2; }
-        else { res = 0; }
-
-        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
-
-        if (case_existe_coordonnees(x+1, y) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.S == plateau[x+1][y].N) || (t.S == 'V' && plateau[x+1][y].N == 'B') || (t.S == 'B' && plateau[x+1][y].N == 'V')) {
-                res2 = zone_points_rec(plateau[x+1][y], 'N');
-            }
-        }
-
-    } else if (direction == 'O' && dv[x][y][3] == '\0') {
+        dv_dif[x][y][4] = 'C';
         
-        dv[x][y][3] = 'O';
+        if (continu(t.C,t.N)) { res1 = zone_points_rec(t, 'N',dv_dif); }
+        if (continu(t.C,t.E)) { res2 = zone_points_rec(t, 'E',dv_dif); }
+        if (continu(t.C,t.S)) { res3 = zone_points_rec(t, 'S',dv_dif); }
+        if (continu(t.C,t.O)) { res4 = zone_points_rec(t, 'O',dv_dif); }
 
-        // on ajoute le nombre de points que rapporte la tuile actuelle
-        if (t.O == 'R') { res = 1; }
-        else if (t.O == 'V') { res = 2; }
-        else if (t.O == 'B') { res = 2; }
-        else { res = 0; }
+    } else if (direction == 'N' && dv_dif[x][y][0] == '\0') {
+        dv_dif[x][y][0] = 'N';//ajout à la liste des directions visitées
+        if (continu(t.N,t.C)) {//Centre=direction
+            res1 = zone_points_rec(t, 'C',dv_dif); }
+        if(case_existe_coordonnees(x-1,y)){//on vérfie que la case existe vu que ça n'a pas été vérifié avant
+            Tuile casenord= plateau[x-1][y];
+            if (continu(t.N,casenord.S)) {//direction = direction inverse de la case voisine
+                res2 = zone_points_rec(casenord, 'S',dv_dif);
+            }
+        }
 
-        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
+    } else if (direction == 'E' && dv_dif[x][y][1] == '\0') {
+        dv_dif[x][y][1] = 'E';
+        if (continu(t.E,t.C)) {
+            res1 = zone_points_rec(t, 'C',dv_dif); }
+        if(case_existe_coordonnees(x,y+1)){
+            Tuile caseest= plateau[x][y+1]; 
+            if (continu(t.E,caseest.O)) {
+                res2 = zone_points_rec(caseest, 'O',dv_dif);
+            }
+        }
 
-        if (case_existe_coordonnees(x, y-1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            if ((t.O == plateau[x][y-1].E) || (t.O == 'V' && plateau[x][y-1].E == 'B') || (t.O == 'B' && plateau[x][y-1].E == 'V')) {
-                res2 = zone_points_rec(plateau[x][y-1], 'E');
+    } else if (direction == 'S' && dv_dif[x][y][2] == '\0') {
+        dv_dif[x][y][2] = 'S';
+        if (continu(t.S,t.C)) { 
+            res1 = zone_points_rec(t, 'C',dv_dif); }
+        if(case_existe_coordonnees(x+1,y)){
+            Tuile casesud= plateau[x+1][y];
+            if (continu(t.S,casesud.N)) {
+                res2 = zone_points_rec(casesud, 'N',dv_dif);
+            }
+        }
+
+    } else if (direction == 'O' && dv_dif[x][y][3] == '\0') {
+        dv_dif[x][y][3] = 'O';
+        if (continu(t.O,t.C)) { 
+            res1 = zone_points_rec(t, 'C',dv_dif); }
+        if(case_existe_coordonnees(x,y-1)){
+            Tuile caseouest= plateau[x][y-1];
+            if (continu(t.O,caseouest.E)) {
+                res2 = zone_points_rec(caseouest, 'E',dv_dif);
             }
         }
 
     }
 
-    return res1 + res2 + res3 + res4 + res;   // retourne le resultat final
+    return res +(res1 + res2 + res3 + res4);   // retourne le resultat final
 }
 
 
