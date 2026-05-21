@@ -337,14 +337,8 @@ void test_zone_points() {
     charger_fichier_csv_plateau(filename1, &plateau, 2, 2);      // plateau test
     tlplateau = 2; tcplateau = 2;
 
-    printf("\n");
-    printf("\n");
-    printf("\n");
-    printf("\n");
-
     // pour plateau[0][1], payasge type ville, zone complete => res = 6
-    printf("Nombre de points pour (plateau[0][1], 'O') : %d \n", zone_points_2(plateau[0][1], 'O'));
-    // assert(zone_points(plateau[0][1], 'O') == 6);
+    assert(zone_points(plateau[0][1], 'O') == 6);
 
     liberer_plateau();
 
@@ -353,9 +347,8 @@ void test_zone_points() {
     charger_fichier_csv_plateau(filename2, &plateau, 5, 5);      // plateau test
     tlplateau = 5; tcplateau = 5;
 
-    // pour plateau[0][4], payasge type abbaye, zone complete => res = 9
-    printf("Nombre de points pour (plateau[0][4], 'C') : %d \n", zone_points_2(plateau[0][4], 'C'));
-    // assert(zone_points(plateau[0][4], 'C') == 9);
+    // pour plateau[0][4], payasge type abbaye, zone complete => res = 4
+    assert(zone_points(plateau[0][4], 'C') == 4);
 
     liberer_plateau();
 

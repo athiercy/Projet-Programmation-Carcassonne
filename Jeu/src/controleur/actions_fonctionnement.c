@@ -563,26 +563,29 @@ void retirer_meeple(Tuile *t) {
 
 
 // retourne le nombre de points gagnes pour une zone complete
-int zone_points_2(Tuile t, char direction) {
+int zone_points(Tuile t, char direction) {
+    meme_fonction = 0;
+    int res = zone_points_rec(t, direction);
+    meme_fonction = 1;
+    return res;
+}
+
+
+
+
+int zone_points_rec(Tuile t, char direction) {
     int res = 0, res1 = 0, res2 = 0, res3 = 0, res4 = 0;     // resultat des appels recursifs de la fonction
     int res_abbaye = 8;     // on ajoutera +1 si il y a bien les 8 tuiles autour
     
     // indice de la tuile actuelle
     int x = t.i;
     int y = t.j;
-    printf("(x, y) = (%d, %d) \n", x, y);
 
-    char dir_init;
-    int x_init, y_init;
-
-    printf("----------------------------\n");
-    printf("(AVANT) meme_fonction : %d \n", meme_fonction);
+    
     // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
     if (meme_fonction == 0) { 
         initialiser_dv(); meme_fonction = 1; 
-        dir_init = direction; x_init = x; y_init = y;   // pour savoir si on est dans le tout premier appel de la fonction, c'est ici qu'on reinitialisera 'meme_fonction'
     }
-    printf("(APRES) meme_fonction : %d \n", meme_fonction);
 
 
     // terminaison quand out of bond
@@ -593,7 +596,6 @@ int zone_points_2(Tuile t, char direction) {
     */
     if ((x == 0 && direction == 'N') || (x == tlplateau-1 && direction == 'S') || 
         (y == 0 && direction == 'O') || (y == tcplateau-1 && direction == 'E')) {
-            printf("terminaison (out of bound) : 0 \n"); 
             return 0; 
         }
 
@@ -602,31 +604,26 @@ int zone_points_2(Tuile t, char direction) {
         (direction == 'E' && plateau[x][y+1].O == '\0') ||
         (direction == 'S' && plateau[x+1][y].N == '\0') ||
         (direction == 'O' && plateau[x][y-1].E == '\0')) {
-        printf("terminaison (voisin nul) : 0 \n"); 
         return 0;
     }
 
 
     //cas spécial d'une abbaye:
-    if(direction == 'C' && t.C == 'A') {
-        //si toutes les cases voisines existent
-        if ((case_existe_coordonnees(x-1, y) == 1) && (case_existe_coordonnees(x, y+1) == 1) &&
-            (case_existe_coordonnees(x+1, y) == 1) && (case_existe_coordonnees(x, y-1) == 1)) {
-            //si il manque une seule tuile dans les 8 autour
-            int dir[3]={-1,0,1};
-            for(int i=0;i<3;i++){
-                for(int j=0;j<3;j++){
+    if (direction == 'C' && t.C == 'A') {
+        int dir[3]={-1,0,1};
+        for(int i=0;i<3;i++){
+            for(int j=0;j<3;j++){
+                if (case_existe_coordonnees(x + dir[i], y + dir[j]) == 1) {
                     if(plateau[x+dir[i]][y+dir[j]].existe==false) {
                         res_abbaye -= 1;
                     }
+                } else {
+                    res_abbaye -= 1;
                 }
             }
-            meme_fonction = 0;      // puisque il n'y a pas de recurrence dans cette verification
-            printf("cas abbaye : %d \n", res_abbaye + 1); 
-            return res_abbaye + 1;  // tuile centrale + les tuiles autour
-        } else {
-            // compter les tuiles des cases existantes
         }
+        meme_fonction = 0;      // puisque il n'y a pas de recurrence dans cette verification
+        return res_abbaye + 1;  // tuile centrale + les tuiles autour
     }
 
     //cas spécial d'un pré (les prés ne se complètent pas)
@@ -636,7 +633,6 @@ int zone_points_2(Tuile t, char direction) {
        (direction=='O' && t.O=='P') ||
        (direction=='C' && t.C=='P')
     ){
-        printf("terminaison (pres) : 0 \n"); 
         return 0;
     }
 
@@ -653,13 +649,10 @@ int zone_points_2(Tuile t, char direction) {
         else if (t.C == 'B') { res = 2; }
         else { res = 0; }
 
-        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = zone_points_2(t, 'N'); }   // une ville peut aussi etre nommee blason
-        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = zone_points_2(t, 'E'); }
-        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = zone_points_2(t, 'S'); }
-        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = zone_points_2(t, 'O'); }
-
-        printf("(%d, %d) - direction : C \n", x, y);
-        printf("res1 : %d - res2 : %d - res3 : %d - res4 : %d \n", res1, res2, res3, res4);
+        if (t.C == t.N || (t.C == 'V' && t.N == 'B') || (t.C == 'B' && t.N == 'V')) { res1 = zone_points_rec(t, 'N'); }   // une ville peut aussi etre nommee blason
+        if (t.C == t.E || (t.C == 'V' && t.E == 'B') || (t.C == 'B' && t.E == 'V')) { res2 = zone_points_rec(t, 'E'); }
+        if (t.C == t.S || (t.C == 'V' && t.S == 'B') || (t.C == 'B' && t.S == 'V')) { res3 = zone_points_rec(t, 'S'); }
+        if (t.C == t.O || (t.C == 'V' && t.O == 'B') || (t.C == 'B' && t.O == 'V')) { res4 = zone_points_rec(t, 'O'); }
 
     } else if (direction == 'N' && dv[x][y][0] == '\0') {
 
@@ -671,16 +664,13 @@ int zone_points_2(Tuile t, char direction) {
         else if (t.N == 'B') { res = 2; }
         else { res = 0; }
 
-        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = zone_points_2(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.N == t.C || (t.N == 'V' && t.C == 'B') || (t.N == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x-1, y) == 1) {     // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.N == plateau[x-1][y].S) || (t.N == 'V' && plateau[x-1][y].S == 'B') || (t.N == 'B' && plateau[x-1][y].S == 'V')) {
-                res2 = zone_points_2(plateau[x-1][y], 'S');
+                res2 = zone_points_rec(plateau[x-1][y], 'S');
             }
         }
-
-        printf("(%d, %d) - direction : N \n", x, y);
-        printf("res1 : %d - res2 : %d \n", res1, res2);
 
     } else if (direction == 'E' && dv[x][y][1] == '\0') {
 
@@ -692,16 +682,13 @@ int zone_points_2(Tuile t, char direction) {
         else if (t.E == 'B') { res = 2; }
         else { res = 0; }
 
-        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = zone_points_2(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.E == t.C || (t.E == 'V' && t.C == 'B') || (t.E == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x, y+1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.E == plateau[x][y+1].O) || (t.E == 'V' && plateau[x][y+1].O == 'B') || (t.E == 'B' && plateau[x][y+1].O == 'V')) {
-                res2 = zone_points_2(plateau[x][y+1], 'O');
+                res2 = zone_points_rec(plateau[x][y+1], 'O');
             }
         }
-
-        printf("(%d, %d) - direction : E \n", x, y);
-        printf("res1 : %d - res2 : %d \n", res1, res2);
 
     } else if (direction == 'S' && dv[x][y][2] == '\0') {
 
@@ -713,16 +700,13 @@ int zone_points_2(Tuile t, char direction) {
         else if (t.S == 'B') { res = 2; }
         else { res = 0; }
 
-        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = zone_points_2(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.S == t.C || (t.S == 'V' && t.C == 'B') || (t.S == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x+1, y) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.S == plateau[x+1][y].N) || (t.S == 'V' && plateau[x+1][y].N == 'B') || (t.S == 'B' && plateau[x+1][y].N == 'V')) {
-                res2 = zone_points_2(plateau[x+1][y], 'N');
+                res2 = zone_points_rec(plateau[x+1][y], 'N');
             }
         }
-
-        printf("(%d, %d) - direction : S \n", x, y);
-        printf("res1 : %d - res2 : %d \n", res1, res2);
 
     } else if (direction == 'O' && dv[x][y][3] == '\0') {
         
@@ -734,19 +718,16 @@ int zone_points_2(Tuile t, char direction) {
         else if (t.O == 'B') { res = 2; }
         else { res = 0; }
 
-        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = zone_points_2(t, 'C'); }   // une ville peut aussi etre nommee blason
+        if (t.O == t.C || (t.O == 'V' && t.C == 'B') || (t.O == 'B' && t.C == 'V')) { res1 = zone_points_rec(t, 'C'); }   // une ville peut aussi etre nommee blason
 
         if (case_existe_coordonnees(x, y-1) == 1) {    // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
             if ((t.O == plateau[x][y-1].E) || (t.O == 'V' && plateau[x][y-1].E == 'B') || (t.O == 'B' && plateau[x][y-1].E == 'V')) {
-                res2 = zone_points_2(plateau[x][y-1], 'E');
+                res2 = zone_points_rec(plateau[x][y-1], 'E');
             }
         }
 
-        printf("(%d, %d) - direction : O \n", x, y);
-        printf("res1 : %d - res2 : %d \n", res1, res2);
     }
 
-    if (direction == dir_init && x == x_init && y == y_init) { meme_fonction = 0; }  // reinitialise 'meme_fonction'
     return res1 + res2 + res3 + res4 + res;   // retourne le resultat final
 }
 
