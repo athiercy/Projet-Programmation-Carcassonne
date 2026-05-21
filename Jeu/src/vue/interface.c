@@ -1,5 +1,6 @@
 ﻿#include <stdio.h>
 #include <stdlib.h> 
+#include <string.h>
 
 #ifdef _WIN32
     #include <windows.h> //nb colonnes et lignes sur windows
@@ -11,55 +12,91 @@
 #include "interface.h"
 #include "elements_jeu.h"
 #include "actions_fonctionnement.h"
+#include "actions_principales.h"
 
 //couleurs affichage
 #define DEFAUT "\033[0m"
-#define ROUGE(x) "\033[31m" x DEFAUT
-#define JAUNE(x) "\033[33m" x DEFAUT
-#define VERT(x)  "\033[32m" x DEFAUT
-#define BLEU(x)  "\033[34m" x DEFAUT
-#define NOIR(x)  "\033[35m" x DEFAUT //noir affiché en violet
+
+#define ROUGE "\033[31m"
+#define JAUNE "\033[33m" 
+#define VERT  "\033[32m" 
+#define BLEU  "\033[34m" 
+#define NOIR  "\033[35m" //noir affiché en violet
+
+#define SURLIGNE_ROUGE  "\033[41m"
+#define SURLIGNE_JAUNE  "\033[43m"
+#define SURLIGNE_VERT   "\033[42m"
+#define SURLIGNE_BLEU   "\033[44m"
+#define SURLIGNE_NOIR   "\033[45m"
+#define SURLIGNE_BLANC  "\033[47m"
 
 int terminal_rows,terminal_cols;
 
+#include <stdio.h>
+
+int nb_chiffres(int n)
+{
+    char buffer[4];
+    sprintf(buffer, "%d", n);
+    return strlen(buffer);
+}
 
 //sert à afficher une tuile de la pioche (ne marche pas pour un affichage plateau)
 void afficher_tuile(Tuile t){
-    printf(" _ _ _ \n");
-    printf("|  %c  |\n",t.N);
-    printf("|%c %c %c|\n",t.O,t.C,t.E);
-    printf("|_ %c _|\n",t.S);
+    printf("                   _ _ _ \n");
+    printf("                  |  %c  |\n",t.N);
+    afficher_texte_colore("TUILE A PLACER ->",0,joueur_actif->couleur);
+    printf(" |%c %c %c|\n",t.O,t.C,t.E);
+    printf("                  |_ %c _|\n",t.S);
 }
 
+//colorer le texte, options : 'R' 'J' 'V' 'B' 'N' (+ 'W' pour surligner en blanc), mettre 0 pour rien
+void afficher_texte_colore(char* texte,char couleur, char surligne)
+{
+    char *c = "";
+    char *s = "";
+
+    // couleur texte
+    switch (couleur){
+        case 'R': c = ROUGE; break;
+        case 'J': c = JAUNE; break;
+        case 'V': c = VERT;  break;
+        case 'B': c = BLEU;  break;
+        case 'N': c = NOIR;  break;
+        default:  c = "\0";    break;
+    }
+
+    // surlignage optionnel
+    switch (surligne){
+        case 'R': s = SURLIGNE_ROUGE; break;
+        case 'J': s = SURLIGNE_JAUNE; break;
+        case 'V': s = SURLIGNE_VERT;  break;
+        case 'B': s = SURLIGNE_BLEU;  break;
+        case 'N': s = SURLIGNE_NOIR;  break;
+        case 'W': s = SURLIGNE_BLANC; break;
+        default:  s = "\0";       break;
+    }
+
+    printf("%s%s%s%s", c, s, texte, DEFAUT);
+}
 //affiche un charactère du tableau, coloré si besoin
+//dans le futur, si possible, colorer toutes les case d'une zone connectée avec la couleur du meeple présent
 void print_paysage(Tuile t,char direction){
     char paysage=*obtenir_direction(&t,direction);
     if(paysage=='\0'){printf(" ");}
     else if(t.meeple.couleur=='\0'||t.meeple.emplacement!=direction){printf("%c",paysage);}
     else {
-        switch (t.meeple.couleur){
-            case 'R':
-                printf(ROUGE("%c"), paysage);
-                break;
-            case 'J':
-                printf(JAUNE("%c"), paysage);
-                break;
-            case 'V':
-                printf(VERT("%c"), paysage);
-                break;
-            case 'B':
-                printf(BLEU("%c"), paysage);
-                break;
-            case 'N':
-                printf(NOIR("%c"), paysage);
-                break;
-            default:
-                printf("erreur de couleur ");
-                break;  
-        }
+        char paysage_string[2]= {paysage,'\0'};//transforme paysage en string
+        afficher_texte_colore(paysage_string,t.meeple.couleur,0);
     }
 }
 
+void imprimer_espaces(int nb_espaces){
+    for (int i = 0; i < nb_espaces; i++)
+    {
+        printf(" ");
+    }
+}
 //affiche le plateau à partir de la case x,y
 void afficher_plateau(int x,int y)
 {
@@ -70,17 +107,31 @@ void afficher_plateau(int x,int y)
     longueur tableau en char: 1 (n° colonne)+nb_lignes_affichées*3(%c%c%c)
     nb_lignes_affichées=int(terminal_rows/3)-1
     */
-    int nb_colonnes_affichées=(int)(terminal_rows-2)/6;
-    int nb_lignes_affichées=(int)(terminal_cols-1)/3;
+    int nb_colonnes_affichables=(int)(terminal_cols-2)/6;
+    int nb_lignes_affichables=(int)(terminal_rows-1)/3;
+    int colonnes_affichees;
+
+    if (tcplateau > nb_colonnes_affichables)
+        colonnes_affichees = nb_colonnes_affichables;
+    else
+        colonnes_affichees = tcplateau;
+
+    int largeur_plateau = colonnes_affichees * 6 + 2;
+
+    int nb_espaces = (terminal_cols - largeur_plateau) / 2;
+    imprimer_espaces(nb_espaces); //centrer plateau
 
     printf("_|");
-    for(int j=0;j<nb_colonnes_affichées&&y+j<tcplateau;j++){//1e ligne
+    for(int j=0;j<nb_colonnes_affichables&&y+j<tcplateau;j++){//1e ligne
         printf("_ %d _|",j);
     }
     printf("\n");
-    for(int i=0;i<nb_lignes_affichées&&x+i<tlplateau;i++){
+    for(int i=0;i<nb_lignes_affichables&&x+i<tlplateau;i++){
+
+        imprimer_espaces(nb_espaces);
+
         printf(" |");
-        for(int j=0;j<nb_colonnes_affichées&&y+j<tcplateau;j++){
+        for(int j=0;j<nb_colonnes_affichables&&y+j<tcplateau;j++){
             Tuile t=plateau[x+i][y+j];
             //(t.existe) ? printf("  %c  |",t.N) : printf("     |"); 
             printf("  ");
@@ -89,8 +140,10 @@ void afficher_plateau(int x,int y)
         }
         printf("\n");
 
+        imprimer_espaces(nb_espaces);
+
         printf("%d|",i);
-        for(int j=0;j<nb_colonnes_affichées&&y+j<tcplateau;j++){
+        for(int j=0;j<nb_colonnes_affichables&&y+j<tcplateau;j++){
             Tuile t=plateau[x+i][y+j];
             //(t.existe) ? printf("%c %c %c|",t.O,t.C,t.E) : printf("     |");
             print_paysage(t,'O');
@@ -102,8 +155,10 @@ void afficher_plateau(int x,int y)
         }
         printf("\n");
 
+        imprimer_espaces(nb_espaces);
+
         printf("_|");
-        for(int j=0;j<nb_colonnes_affichées&&y+j<tcplateau;j++){
+        for(int j=0;j<nb_colonnes_affichables&&y+j<tcplateau;j++){
             Tuile t=plateau[x+i][y+j];
             //(t.existe) ? printf("_ %c _|",t.S) : printf("_ _ _|");
             if(!t.existe){printf("_ _ _|");}
@@ -131,8 +186,8 @@ void taille_terminal(){
     #else 
         struct winsize w;
         ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
-        terminal_cols=w.ws_row;
-        terminal_rows=w.ws_col;
+        terminal_cols=w.ws_col;
+        terminal_rows=w.ws_row;
     #endif
 
 }
@@ -152,4 +207,67 @@ void afficher_aide()
         sprintf(cmd, "xdg-open %s", nom);
     #endif
         system(cmd);//envoie la bonne commande au système
+}
+
+void affichage_joueurs(){
+    taille_terminal();
+
+    //premiere ligne
+    (joueur_actif==&joueur_1)?
+        afficher_texte_colore("JOUEUR 1",0,joueur_1.couleur) :
+        printf("JOUEUR 1");
+    printf("   %dpts",joueur_1.score);
+
+    // terminal_cols-(8*2 (JOUEUR X)+6*2(   pts)+nb_chiffres(joueur_1.score)+nb_chiffres(joueur_2.score))
+    int nb_espaces=terminal_cols-28-nb_chiffres(joueur_1.score)-nb_chiffres(joueur_2.score);
+    for(int i=0;i<nb_espaces;i++){
+        printf(" ");
+    }
+    printf("%dpts   ",joueur_2.score);
+    (joueur_actif==&joueur_2)?
+        afficher_texte_colore("JOUEUR 2",0,joueur_2.couleur) :
+        printf("JOUEUR 2");
+    
+    printf("\n");
+
+    //2e ligne
+    char couleur[2] = {'\0'}; //mets joueur_x.couleur en string pour pouvoir la passer dans afficher_texte_colore
+    couleur[0] = joueur_1.couleur;
+    for (int i = 0; i < joueur_1.reserve; i++){
+        afficher_texte_colore(couleur,joueur_1.couleur,0);
+        printf(" ");
+    }
+    
+    // terminal_cols-joueur_1.score*2 ("joueur_1.couleur ")
+    nb_espaces=terminal_cols-joueur_1.reserve*2-joueur_2.reserve*2;
+    imprimer_espaces(nb_espaces);
+
+
+    couleur[0] = joueur_2.couleur;
+    for (int i = 0; i < joueur_2.reserve; i++){   
+        printf(" ");
+        afficher_texte_colore(couleur,joueur_2.couleur,0);
+        
+    }
+
+    printf("\n");
+    
+}
+
+//affiche les entrées possibles selon le tour
+//placer_tuile : 1
+//poser un meeple :2
+//emplacement meeple:3
+void afficher_choix(int i){
+    if(i==1){
+        printf("\nChoix spéciaux : nombres négatifs\n-1 pour tourner la tuile\n-2 pour repiocher\n-3 pour finir la partie\n-4 pour ouvrir l'aide\nRentrer les coordonnées de la tuile 1 par 1(i puis j)\n");
+    }
+    if(i==2){
+        printf("Voulez vous placer un meeple\n1:OUI\n2:NON");
+
+    }
+    if(i==3){
+        printf("Indiquez l'emplacement sur lequel vous souhaitez placer le meeple (N,E,S,O,C)");
+
+    }
 }

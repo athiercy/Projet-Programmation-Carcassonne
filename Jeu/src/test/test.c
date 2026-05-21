@@ -438,9 +438,13 @@ void test_affichage_tuile(){
 void test_debut_partie(){;
     system("clear");
     initialiser();
+    taille_terminal();
     printf("%d %d\n",terminal_rows,terminal_cols);
-
+    affichage_joueurs();
+    ajouter_meeple(&plateau[1][1],'C',joueur_1.couleur);
     afficher_plateau(0,0);
+    
+
     int i=piocher_tuile();
     Tuile t;t.existe=true;
     while(nb_tuiles_restantes&&t.existe){
@@ -464,8 +468,8 @@ int main(void) {
     //test_verifier_zone_complete();
     //test_verifier_zones_tuile();
     //test_ajout_retrait_meeple();
-    test_zone_points();
+    //test_zone_points();
     //test_affichage_tuile();
-    //test_debut_partie();
+    test_debut_partie();
     return 0;
 }

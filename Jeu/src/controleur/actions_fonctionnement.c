@@ -661,6 +661,16 @@ void retirer_meeple(Tuile *t) {
 
 
 // retourne le nombre de points gagnes pour une zone complete
+/*
+Rappel:
+- route : 1pt/tuile
+- ville :
+    - si complète : 2pt/tuile +2pts si blason
+    - si incomplète : 1pt/tuile +1pt si blason
+- abbaye : 1pt pour la tuile centrale+ 1 par voisin (donc +1 pour chacune des 9 tuiles comptées présente)
+- pré : 3pts par ville traitée complète autour, non traité dans cette fonction
+- village : niet
+*/
 int zone_points(Tuile t, char direction) {
     //zone_points_rec appelle verifier_zone_complete qui apelle dv, donc on doit créer un autre dv
     char ***dv_dif = (char***)malloc(tlplateau * sizeof(char**));      // ligne
@@ -688,16 +698,7 @@ int zone_points(Tuile t, char direction) {
 
 
 //gain des points
-/*
-Rappel:
-- route : 1pt/tuile
-- ville :
-    - si complète : 2pt/tuile +2pts si blason
-    - si incomplète : 1pt/tuile +1pt si blason
-- abbaye : 1pt pour la tuile centrale+ 1 par voisin (donc +1 pour chacune des 9 tuiles comptées présente)
-- pré : 3pts par ville traitée complète autour, traité à part
-- village : niet
-*/
+
 int zone_points_rec(Tuile t, char direction,char*** dv_dif) {
     int res = 0;//points de la case
     int res1 = 0, res2 = 0, res3 = 0, res4 = 0;     // resultat des appels recursifs de la fonction

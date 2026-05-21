@@ -9,6 +9,10 @@ void taille_terminal();
 void afficher_tuile(Tuile);
 void afficher_aide();
 void afficher_plateau(int x,int y);
+void affichage_joueurs();
+void afficher_choix(int i);
+void afficher_texte_colore(char* texte,char couleur, char surligne);
+
 
 extern int terminal_rows,terminal_cols;
 #endif

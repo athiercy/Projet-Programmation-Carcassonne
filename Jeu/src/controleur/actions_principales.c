@@ -14,6 +14,7 @@
 
 Joueur joueur_1;
 Joueur joueur_2;
+Joueur* joueur_actif;
 
 
 /* ------------------------- DEROULEMENT DE LA PARTIE ------------------------- */
@@ -52,26 +53,29 @@ int piocher_tuile(){
 Tuile placer_tuile(int i){
     bool tour_fini=0;int x=-1,y=-1;
     afficher_tuile(pioche[i]);
-    printf("Rentrer les coordonnées de la tuile (rentrer la ligne (i) puis la colonne (j)\nAutres: -1 pour tourner la tuile, -2 pour repiocher, -3 pour finir la partie)\n");
     int choix=-4;
     
     while (!tour_fini){
+        afficher_choix(1);
         while(scanf("%d", &choix)!=1){
             scanf("%d", &choix);
         }
-        
+        if(choix==-4){//fin de partie
+            printf("CHOIX : afficher aide\n");
+            afficher_aide();
+        }
         if(choix==-3){//fin de partie
-            printf("fin de partie\n");
+            printf("CHOIX : Fin de partie\n");
             return pioche[i];
         }
         else if(choix==-2){//repiocher
-            printf("repiocher\n");
+            printf("CHOIX : Repiocher\n");
             i=piocher_tuile();
             afficher_tuile(pioche[i]);
             x=-1;y=-1;
         }
         else if(choix==-1){//tourner tuile
-            printf("tourner tuile\n");
+            printf("CHOIX : Tourner tuile\n");
             tourner_tuile(&pioche[i]);
             afficher_tuile(pioche[i]);
             x=-1;y=-1;        }
@@ -85,6 +89,7 @@ Tuile placer_tuile(int i){
 
                     ajouter_tuile_plateau(pioche[i],x,y);
                     retirer_tuile_pioche(i);
+                    nb_tuiles_restantes--;
 
                     if(x==0) etendre_plateau('N');
                     if(x==tlplateau-1) etendre_plateau('S');
@@ -104,7 +109,7 @@ Tuile placer_tuile(int i){
                     pioche[i].i=i;
                     pioche[i].j=-1;
                     x=-1;y=-1;
-                    printf("Rentrer les coordonnées de la tuile (rentrer i puis j)\nAutre: -1 pour tourner la tuile, -2 pour repiocher, -3 pour finir la partie)\n");
+                    afficher_choix(1);
 
                 }
             }
