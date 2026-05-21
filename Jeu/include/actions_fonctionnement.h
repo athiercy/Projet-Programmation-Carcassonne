@@ -5,6 +5,7 @@
 
 
 void liberer_dv();
+void allouer_dv();
 void initialiser_dv();
 
 void liberer_plateau();

@@ -38,12 +38,51 @@ void liberer_dv() {
 
 
 
+void allouer_dv() {
+    dv = (char***)malloc(tlplateau * sizeof(char**));      // ligne
+    for (int i = 0; i < tlplateau; i++) {
+        dv[i] = (char**)malloc(tcplateau * sizeof(char*));  // colonne
+        for (int j = 0; j < tcplateau; j++) {
+            dv[i][j] = (char*)malloc(5 * sizeof(char));    // tableau de 5 caracteres
+            for (int k = 0; k < 5; k++) {
+                dv[i][j][k] = '\0';
+            }
+        }
+    }
+}
+
+
+
+
 /*
     initialiser la liste des directions des tuiles deja visitees
     apres chaque utilisation du tableau, utile pour les autres fonctions 
     utilisant ce tableau
 */
 void initialiser_dv() {
+    // dv[tlplateau][tcplateau][5][1] = dv[ligne][colonne][nombre de chaine de caracteres][longueur des chaines de caracteres]
+
+    if (dv == NULL) { allouer_dv(); }   // alloue dv si le tableau est nul
+    else {
+        for (int i = 0; i < tlplateau; i++) {
+            for (int j = 0; j < tcplateau; j++) {
+                for (int k = 0; k < 5; k++) {
+                    if (dv[i][j][k] != '\0') {      // reinitialise seulement les valeurs qui ont ete ecrite
+                        dv[i][j][k] = '\0';
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+
+/*
+    cette version cause une corruption du tas au niveau de liberer_dv()
+*/
+void initialiser_dv_2() {
     // dv[tlplateau][tcplateau][5][1] = dv[ligne][colonne][nombre de chaine de caracteres][longueur des chaines de caracteres]
 
     if (dv != NULL) { liberer_dv(); }

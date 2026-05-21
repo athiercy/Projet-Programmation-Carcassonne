@@ -256,6 +256,14 @@ void test_verifier_zone_complete() {
     // succes = zone complete => 1
     assert(verifier_zone_complete(plateau[0][1], 'O') == 1);
 
+    // pour tester avec l'ABBAYE
+    char *filename2 = "./../data/plateaux_tests/plateau_test_2.csv";
+    charger_fichier_csv_plateau(filename2, &plateau, 5, 5);      // plateau test
+    tlplateau = 5; tcplateau = 5;
+
+    // echec = zone incomplete => 0 car il n'y a que deux tuiles autour de celle-ci
+    assert(verifier_zone_complete(plateau[0][4], 'C') == 0);
+
     liberer_plateau();
     printf("test_verifier_zone_complete passé\n");
 }
@@ -268,10 +276,9 @@ void test_verifier_zones_tuile() {
 
     char *resultat_attendu = "N";   // il n'y a pas 'C' car la zone n'est pas complete
     char *resultat_obtenu = verifier_zones_tuile(plateau[1][1]);
+    // verifier qu'il y a bien toutes les lettres appartenant a une zone complete
     for (int i = 0; i < 5; i++) {
-        char res=resultat_obtenu[i];
-        printf("%c",res);
-        assert(resultat_obtenu[i] == resultat_attendu[0]);
+        assert(resultat_obtenu[i] == resultat_attendu[i]);
     }
     
     free(resultat_obtenu);
