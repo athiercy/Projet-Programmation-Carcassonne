@@ -215,6 +215,26 @@ int continu(char direction1,char direction2){
     return (direction1 == direction2 || (direction1 == 'V' && direction2 == 'B') || (direction1 == 'B' && direction2 == 'V'));
 }
 
+//ajoute une tuile au plateau
+void ajouter_tuile_plateau(Tuile t, int x, int y){
+    plateau[x][y] = t; // ajouter au plateau
+    plateau[x][y].i=x;
+    plateau[x][y].j=y;
+    plateau[x][y].existe = true;
+}
+
+//retire une tuile de la pioche
+void retirer_tuile_pioche(int i){
+    pioche[i].N = '\0';
+    pioche[i].E = '\0';
+    pioche[i].S = '\0';
+    pioche[i].O = '\0';
+    pioche[i].C = '\0'; // retirer de la pioche
+    pioche[i].i = i;
+    pioche[i].j = -1;
+    pioche[i].existe = true; // techniquement ça suffit mais on est prudents
+}
+
 //1 si continu, sinon 0
 //utilisé pour vérifier si on peut placer une tuile
 int verifier_continuite(Tuile t) {
@@ -391,9 +411,9 @@ int verifier_meeple_rec(Tuile t, char direction){
 
 //renvoie 1 si la zone est complète, 0 sinon, (renvoie automatiquement 0 pour pré et village)
 int verifier_zone_complete(Tuile t, char direction) {
-    meme_fonction=0;
+    initialiser_dv();
     int res = verifier_zone_complete_rec(t,direction);
-    meme_fonction=1;
+    liberer_dv();
     return res;
 }
 int verifier_zone_complete_rec(Tuile t, char direction) {
@@ -403,29 +423,23 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
     int x = t.i;
     int y = t.j;
 
-    // si on est toujours dans la meme fonction (cas recurrence) alors on ne doit pas initialiser "dv"
-    if (meme_fonction == 0) { 
-        initialiser_dv(); meme_fonction = 1; 
-    }
-
     //cas spécial d'une abbaye:
     if(direction=='C' && t.C=='A'){
-        //si toutes les cases voisines existent
-        if ((case_existe_coordonnees(x-1, y) == 1) && (case_existe_coordonnees(x, y+1) == 1) &&
-        (case_existe_coordonnees(x+1, y) == 1) && (case_existe_coordonnees(x, y-1) == 1)){
-            //si il manque une seule tuile dans les 8 autour, renvoyer 0
-            int dir[3]={-1,0,1};
-            for(int i=0;i<3;i++){
-                for(int j=0;j<3;j++){
-                    if(plateau[x+dir[i]][y+dir[j]].existe==false){
-                        return 0;
-                    }
+        //s'il manque une case l'abbaye n'est pas complete
+        if(!((case_existe_coordonnees(x-1, y) == 1) && (case_existe_coordonnees(x, y+1) == 1) &&
+        (case_existe_coordonnees(x+1, y) == 1) && (case_existe_coordonnees(x, y-1) == 1))){return 0;}
+        //si il manque une seule tuile dans les 8 autour, renvoyer 0
+        int dir[3]={-1,0,1};
+        for(int i=0;i<3;i++){
+            for(int j=0;j<3;j++){
+                if(plateau[x+dir[i]][y+dir[j]].existe==false){
+                    return 0;
                 }
             }
-            return 1;
+        }   
+        return 1;
         }
-    }
-
+        
     //cas spécial d'un pré (les prés ne se complètent pas)
     if(*obtenir_direction(&t,direction)=='P'){
         return 0;
@@ -439,7 +453,7 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
 
     //cas des villes, routes, villages
 
-    // terminaison quand out of bond
+    // terminaison quand out of bond, on peut ainsi affirmer pour toutes les conditions suivantes que la tuile directement collée existe du moment que l'on vérifie la direction d'abord
     /* 
         les tuiles qui sont au bord du plateau auront forcement un voisin inexistant puisque la tuile tel que x et y n'appartiennent pas à l'intervalle
         [0, tlplateau/tcplateau] est inexistante.
@@ -448,17 +462,17 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
     if ((x == 0 && direction == 'N') || (x == tlplateau-1 && direction == 'S') || 
         (y == 0 && direction == 'O') || (y == tcplateau-1 && direction == 'E')) { return 0; }
 
-    //terminaison qd voisin nul
-    if(case_existe_coordonnees(x-1, y)&&(direction == 'N' && plateau[x-1][y].S == '\0')){return 0;}
-    if(case_existe_coordonnees(x, y+1)&&(direction == 'E' && plateau[x][y+1].O == '\0')){return 0;}
-    if(case_existe_coordonnees(x+1, y)&&(direction == 'S' && plateau[x+1][y].N == '\0')){return 0;}
-    if(case_existe_coordonnees(x, y-1)&&(direction == 'O' && plateau[x][y-1].E == '\0')){return 0;}
+    //terminaison qd voisin nul 
+    if(direction == 'N' && plateau[x-1][y].S == '\0'){return 0;}
+    if(direction == 'E' && plateau[x][y+1].O == '\0'){return 0;}
+    if(direction == 'S' && plateau[x+1][y].N == '\0'){return 0;}
+    if(direction == 'O' && plateau[x][y-1].E == '\0'){return 0;}
 
     // verification des voisins directs d'une direction d'une tuile
     if (direction == 'C' && dv[x][y][4] == '\0') {   // dv[x][y][4] == '\0' => la direction de cette tuile n'a pas deja ete visitee
         dv[x][y][4] = 'C';   // ajout de cette direction dans la liste des directions deja visitees
 
-        if (continu(t.C,t.N)) { res1 = verifier_zone_complete_rec(t, 'N'); }   // une ville peut aussi etre nommee blason
+        if (continu(t.C,t.N)) { res1 = verifier_zone_complete_rec(t, 'N'); }
         if (continu(t.C,t.E)) { res2 = verifier_zone_complete_rec(t, 'E'); }
         if (continu(t.C,t.S)) { res3 = verifier_zone_complete_rec(t, 'S'); }
         if (continu(t.C,t.O)) { res4 = verifier_zone_complete_rec(t, 'O'); }
@@ -467,44 +481,38 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
         dv[x][y][0] = 'N';
         if (continu(t.N,t.C)) {
             res1 = verifier_zone_complete_rec(t, 'C'); }
-        if (case_existe_coordonnees(x-1, y) == 1) {     // on verifie si la tuile a ces coordonnees existe, sinon inutile de regarder
-            Tuile casenord= plateau[x-1][y];
-            if (continu(t.N,casenord.S)) {
-                res2 = verifier_zone_complete_rec(casenord, 'S');
-            }
+        Tuile casenord= plateau[x-1][y];
+        if (continu(t.N,casenord.S)) {
+            res2 = verifier_zone_complete_rec(casenord, 'S');
         }
 
     } else if (direction == 'E' && dv[x][y][1] == '\0') {
         dv[x][y][1] = 'E';
         if (continu(t.E,t.C)) {
             res1 = verifier_zone_complete_rec(t, 'C'); }
-        if (case_existe_coordonnees(x, y+1) == 1) {
-            Tuile caseest= plateau[x][y+1]; 
-            if (continu(t.E,caseest.O)) {
-                res2 = verifier_zone_complete_rec(caseest, 'O');
-            }
+        Tuile caseest= plateau[x][y+1]; 
+        if (continu(t.E,caseest.O)) {
+            res2 = verifier_zone_complete_rec(caseest, 'O');
         }
 
     } else if (direction == 'S' && dv[x][y][2] == '\0') {
         dv[x][y][2] = 'S';
         if (continu(t.S,t.C)) { 
             res1 = verifier_zone_complete_rec(t, 'C'); }
-        if (case_existe_coordonnees(x+1, y) == 1) {
-            Tuile casesud= plateau[x+1][y];
-            if (continu(t.S,casesud.N)) {
-                res2 = verifier_zone_complete_rec(casesud, 'N');
-            }
+        Tuile casesud= plateau[x+1][y];
+        if (continu(t.S,casesud.N)) {
+            res2 = verifier_zone_complete_rec(casesud, 'N');
         }
+        
     } else if (direction == 'O' && dv[x][y][3] == '\0') {
         dv[x][y][3] = 'O';
         if (continu(t.O,t.C)) { 
             res1 = verifier_zone_complete_rec(t, 'C'); }
-        if (case_existe_coordonnees(x, y-1) == 1) {
-            Tuile caseouest= plateau[x][y-1];
-            if (continu(t.O,caseouest.E)) {
-                res2 = verifier_zone_complete_rec(caseouest, 'O');
-            }
+        Tuile caseouest= plateau[x][y-1];
+        if (continu(t.O,caseouest.E)) {
+            res2 = verifier_zone_complete_rec(caseouest, 'E');
         }
+        
     }
 
     if ((res1 == 0) || (res2 == 0) || (res3 == 0) || (res4 == 0)) { return 0; }     // si l'une des directions a un voisin nul alors la zone est incomplete
@@ -597,7 +605,7 @@ int meme_zone_rec(Tuile t, char direction1,char direction2,Tuile* adresse_tuile)
         if (case_existe_coordonnees(x, y-1) == 1) {
             Tuile caseouest= plateau[x][y-1];
             if (continu(t.O,caseouest.E)) {
-                res2 = meme_zone_rec(caseouest, 'O',direction2,adresse_tuile);
+                res2 = meme_zone_rec(caseouest, 'E',direction2,adresse_tuile);
             }
         }
     }

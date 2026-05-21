@@ -10,6 +10,15 @@
 
 #include "interface.h"
 #include "elements_jeu.h"
+#include "actions_fonctionnement.h"
+
+//couleurs affichage
+#define DEFAUT "\033[0m"
+#define ROUGE(x) "\033[31m" x DEFAUT
+#define JAUNE(x) "\033[33m" x DEFAUT
+#define VERT(x)  "\033[32m" x DEFAUT
+#define BLEU(x)  "\033[34m" x DEFAUT
+#define NOIR(x)  "\033[35m" x DEFAUT //noir affiché en violet
 
 int terminal_rows,terminal_cols;
 
@@ -22,9 +31,39 @@ void afficher_tuile(Tuile t){
     printf("|_ %c _|\n",t.S);
 }
 
+//affiche un charactère du tableau, coloré si besoin
+void print_paysage(Tuile t,char direction){
+    char paysage=*obtenir_direction(&t,direction);
+    if(paysage=='\0'){printf(" ");}
+    else if(t.meeple.couleur=='\0'||t.meeple.emplacement!=direction){printf("%c",paysage);}
+    else {
+        switch (t.meeple.couleur){
+            case 'R':
+                printf(ROUGE("%c"), paysage);
+                break;
+            case 'J':
+                printf(JAUNE("%c"), paysage);
+                break;
+            case 'V':
+                printf(VERT("%c"), paysage);
+                break;
+            case 'B':
+                printf(BLEU("%c"), paysage);
+                break;
+            case 'N':
+                printf(NOIR("%c"), paysage);
+                break;
+            default:
+                printf("erreur de couleur ");
+                break;  
+        }
+    }
+}
+
 //affiche le plateau à partir de la case x,y
 void afficher_plateau(int x,int y)
 {
+    taille_terminal();
     /*
     largeur tableau en char: 1 (n° ligne)+1 (|)+nb_colonnes_affichées*6(%c %c %c|)
     nb_colonnes_affichées=int(terminal_cols/6)-2
@@ -39,25 +78,40 @@ void afficher_plateau(int x,int y)
         printf("_ %d _|",j);
     }
     printf("\n");
-    for(int i=0;i<(int)nb_lignes_affichées&&x+i<tlplateau;i++){
+    for(int i=0;i<nb_lignes_affichées&&x+i<tlplateau;i++){
         printf(" |");
         for(int j=0;j<nb_colonnes_affichées&&y+j<tcplateau;j++){
             Tuile t=plateau[x+i][y+j];
-            (t.existe) ? printf("  %c  |",t.N) : printf("     |"); 
+            //(t.existe) ? printf("  %c  |",t.N) : printf("     |"); 
+            printf("  ");
+            print_paysage(t,'N');
+            printf("  |");
         }
         printf("\n");
 
         printf("%d|",i);
         for(int j=0;j<nb_colonnes_affichées&&y+j<tcplateau;j++){
             Tuile t=plateau[x+i][y+j];
-            (t.existe) ? printf("%c %c %c|",t.O,t.C,t.E) : printf("     |");
+            //(t.existe) ? printf("%c %c %c|",t.O,t.C,t.E) : printf("     |");
+            print_paysage(t,'O');
+            printf(" ");
+            print_paysage(t,'C');
+            printf(" ");
+            print_paysage(t,'E');
+            printf("|");
         }
         printf("\n");
 
         printf("_|");
         for(int j=0;j<nb_colonnes_affichées&&y+j<tcplateau;j++){
             Tuile t=plateau[x+i][y+j];
-            (t.existe) ? printf("_ %c _|",t.S) : printf("_ _ _|");
+            //(t.existe) ? printf("_ %c _|",t.S) : printf("_ _ _|");
+            if(!t.existe){printf("_ _ _|");}
+            else{
+            printf("_ ");
+            print_paysage(t,'S');
+            printf(" _|");
+            }
         }
         printf("\n");
         

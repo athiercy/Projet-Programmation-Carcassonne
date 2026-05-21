@@ -148,12 +148,16 @@ void test_initialiser_plateau() {
 
 void test_initialiser_joueur() {//ne marche plus depuis la maj de la fonction initialiser_joueur (joueur_1.couleur == joueur_2.couleur ne marche avec joueur test)
     printf("----- TEST INITIALISATION JOUEUR ----- \n");
-    Joueur joueur_test;
 
-    initialiser_joueur(&joueur_test);
-    assert(joueur_test.score == 0);
-    assert(joueur_test.reserve == 7);
-    assert(joueur_test.couleur != ' ' && joueur_test.couleur != '\0');  // test ne fonctionne pas lorsque qu'on entre double shift
+    initialiser_joueur(&joueur_1);
+    assert(joueur_1.score == 0);
+    assert(joueur_1.reserve == 7);
+    assert(joueur_1.couleur != ' ' && joueur_1.couleur != '\0');  // test ne fonctionne pas lorsque qu'on entre double shift
+    initialiser_joueur(&joueur_2);
+    assert(joueur_2.score == 0);
+    assert(joueur_2.reserve == 7);
+    assert(joueur_2.couleur != ' ' && joueur_1.couleur != '\0');
+
     printf("test_initialiser_joueur passé\n");
 
 }
@@ -248,12 +252,16 @@ void test_verifier_zone_complete() {
     char *filename = "./../data/plateaux_tests/plateau_test_3.csv";
     charger_fichier_csv_plateau(filename, &plateau, 2, 2);      // plateau test
     tlplateau = 2; tcplateau = 2;
+    afficher_plateau(0,0);
 
     // echec = zone incomplete => 0
     assert(verifier_zone_complete(plateau[1][0], 'C') == 0);
     assert(verifier_zone_complete(plateau[1][1], 'C') == 0);
     assert(verifier_zone_complete(plateau[0][0], 'N') == 0);
     // succes = zone complete => 1
+    assert(plateau[0][1].existe);
+    assert(plateau[0][0].existe);
+    
     assert(verifier_zone_complete(plateau[0][1], 'O') == 1);
 
     // pour tester avec l'ABBAYE
@@ -268,6 +276,58 @@ void test_verifier_zone_complete() {
     printf("test_verifier_zone_complete passé\n");
 }
 
+void charger_fichier_csv_test(char* nom,int taille) {
+    char row[50];  // une ligne dans le fichier
+    int col = 0;    // une colonne dans le fichier
+    char dir[5] = {0};  // pour stocker la première lettres de chaque paysage
+
+    FILE* f = fopen(nom, "r");
+    pioche = (Tuile*)malloc(taille * sizeof(Tuile));    // 72 tuiles dans la pioche
+
+    if (f) {
+        for (int i = 0; i < taille; i++) {
+            fgets(row, 50, f);      // recupere la ligne i du fichier csv
+            char* paysage = strtok(row, ", "); // les colonnes sont séparées par virgule
+            while(paysage){// parcours de la ligne mot par mot
+                if(strcmp(paysage,"village")==0){
+                    dir[col]='v';
+                }
+                else dir[col] = toupper(paysage[0]);      // lettre en majuscule
+                paysage = strtok(NULL, ", ");
+                col++;
+            }
+
+            // ajout de chaque direction dans la tuile i de la pioche
+            pioche[i].N = dir[0];
+            pioche[i].E = dir[1];
+            pioche[i].S = dir[2];
+            pioche[i].O = dir[3];
+            pioche[i].C = dir[4];
+
+            pioche[i].i = i;   // position dans la pioche
+            pioche[i].j = -1;   // position sur le plateau
+            pioche[i].existe = false;   // n'existe pas sur le plateau
+            pioche[i].meeple.couleur = '\0';
+            pioche[i].meeple.emplacement = '\0';
+
+            nb_tuiles_restantes++;
+            
+            col = 0;    // réinitialise l'indice de la colonne lors du passage à la ligne suivante
+        }
+        fclose(f);
+    } else { printf("f == NULL \n"); }
+
+    
+}
+
+//initialise pioche et plateau
+void initialiser_test(char *ftuiles,int taille) {
+    //initialisation de la pioche
+    charger_fichier_csv_test(ftuiles,taille);      // chargement du fichier tuiles.csv
+    // initialisation du plateau
+    initialiser_plateau();
+
+    }
 
 void test_verifier_zones_tuile() {
     char *filename = "./../data/plateaux_tests/plateau_test_3.csv";
@@ -296,9 +356,9 @@ void test_ajout_retrait_meeple() {
     printf("----- TEST AJOUT RETRAIT MEEPLE ----- \n");
 
     // initialisation des 2 joueurs
-    printf("--> Joueur 1 : \n");
+    printf("--> Joueur 1 : Jaune \n");
     initialiser_joueur(&joueur_1);      // Jaune
-    printf("--> Joueur 2 : \n");
+    printf("--> Joueur 2 : Vert \n");
     initialiser_joueur(&joueur_2);      // Vert
 
     assert(joueur_1.reserve == 7);
@@ -308,6 +368,7 @@ void test_ajout_retrait_meeple() {
     ajouter_meeple(&plateau[0][4], 'C', 'J');
     assert(plateau[0][4].meeple.emplacement == 'C');
     assert(plateau[0][4].meeple.couleur == 'J');
+    printf("%d\n",joueur_1.reserve);
     assert(joueur_1.reserve == 6);
 
     ajouter_meeple(&plateau[2][1], 'N', 'V');
@@ -376,34 +437,34 @@ void test_affichage_tuile(){
 void test_debut_partie(){;
     system("clear");
     initialiser();
-    taille_terminal();
     printf("%d %d\n",terminal_rows,terminal_cols);
 
     afficher_plateau(0,0);
     int i=piocher_tuile();
     Tuile t;t.existe=true;
-    while(i!=-1&&t.existe){
+    while(nb_tuiles_restantes&&t.existe){
         t=placer_tuile(i);
         afficher_plateau(0,0);
-        i=piocher_tuile();
+        i=piocher_tuile();        
     }
+    printf("arret");
 }
 
 int main(void) {
     srand(time(NULL));
-    //test_chargement_fichier_plateau();
-    //test_chargement_fichier_initialisation_pioche();
-    //test_initialiser_plateau();
-    //test_initialiser_joueur();//ne fonctionne plus vu qu'il rajoute un joueur_test alors que les fonctions se basent uniquement sur joueur_1 et joueur_2
-    //test_initialiser();
-    //test_continuite();
-    //test_etendre_plateau();
-    //test_verifier_meeple();
-    //test_verifier_zone_complete();
-    //test_verifier_zones_tuile();
-    //test_ajout_retrait_meeple();
+    test_chargement_fichier_plateau();
+    test_chargement_fichier_initialisation_pioche();
+    test_initialiser_plateau();
+    test_initialiser_joueur();//ne fonctionne plus vu qu'il rajoute un joueur_test alors que les fonctions se basent uniquement sur joueur_1 et joueur_2
+    test_initialiser();
+    test_continuite();
+    test_etendre_plateau();
+    test_verifier_meeple();
+    test_verifier_zone_complete();
+    test_verifier_zones_tuile();
+    test_ajout_retrait_meeple();
     test_zone_points();
-    //test_affichage_tuile();
+    test_affichage_tuile();
     test_debut_partie();
     return 0;
 }

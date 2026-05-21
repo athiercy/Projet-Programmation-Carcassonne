@@ -7,6 +7,7 @@
 
 
 Tuile *pioche;
+int nb_tuiles_restantes=0;
 
 // Fonction : charge un fichier .csv et initialise la pioche
 // Paramètres : le nom du fichier
@@ -43,6 +44,8 @@ void charger_fichier_csv(char* nom) {
             pioche[i].existe = false;   // n'existe pas sur le plateau
             pioche[i].meeple.couleur = '\0';
             pioche[i].meeple.emplacement = '\0';
+
+            nb_tuiles_restantes++;
             
             col = 0;    // réinitialise l'indice de la colonne lors du passage à la ligne suivante
         }

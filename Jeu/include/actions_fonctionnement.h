@@ -21,6 +21,9 @@ int case_existe_coordonnees(int i, int j);
 char* obtenir_direction(Tuile *t, char direction);
 int continu(char direction1,char direction2);
 
+void ajouter_tuile_plateau(Tuile t, int x, int y);
+void retirer_tuile_pioche(int i);
+
 void retirer_meeple(Tuile *t);
 void ajouter_meeple(Tuile *t, char direction, char couleur);
 int verifier_meeple(Tuile t, char direction);

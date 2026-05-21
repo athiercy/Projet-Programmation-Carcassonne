@@ -22,6 +22,7 @@ Joueur joueur_2;
 void initialiser() {
     char *ftuiles = "./../data/tuiles_base_simplifiees.csv";
 
+    //initialisation de la pioche
     charger_fichier_csv(ftuiles);      // chargement du fichier tuiles.csv
 
     // initialisation du plateau
@@ -38,20 +39,12 @@ void initialiser() {
 //s'il reste au moins une tuile, renvoie l'indice dans la pioche de cette tuile, sinon renvoie -1
 //laisser au joueur le choix de repiocher
 int piocher_tuile(){
-    int nb_tuiles_restantes=0;
-    for(int i=0;i<72;i++){
-        if(pioche[i].existe==false){
-            nb_tuiles_restantes++;
-        }
-    }
-    if(nb_tuiles_restantes){
+    while(nb_tuiles_restantes){
         int i = rand() % 72;  //0 à 71
         if(pioche[i].existe==false){
         return i;}
     }
     return -1;
-    
-    
 }
 
 //place une tuile, la tourne ou repioche si besoin. si le joueur le souhaite, il peut finir la partie (renvoie une tuile avec existe==false)
@@ -90,18 +83,17 @@ Tuile placer_tuile(int i){
                 pioche[i].j=y;
                 if(verifier_continuite(pioche[i])&&plateau[x][y].existe==false){
 
-                    plateau[x][y]=pioche[i];//ajouter au plateau
-                    plateau[x][y].existe=true;
-
-                    pioche[i].N='\0';pioche[i].E='\0';pioche[i].S='\0';pioche[i].O='\0';pioche[i].C='\0';//retirer de la pioche
-                    pioche[i].i=i;
-                    pioche[i].j=-1;
-                    pioche[i].existe=true;//techniquement ça suffit mais on est prudents
+                    ajouter_tuile_plateau(pioche[i],x,y);
+                    retirer_tuile_pioche(i);
 
                     if(x==0) etendre_plateau('N');
                     if(x==tlplateau-1) etendre_plateau('S');
                     if(y==0) etendre_plateau('O');
                     if(y==tcplateau-1) etendre_plateau('E');
+
+                    //modifier les valeurs post extension pour le renvoi
+                    if(x==0) x++;
+                    if(y==0) y++;
 
                     tour_fini=1;
                     printf("Tuile placée\n");
