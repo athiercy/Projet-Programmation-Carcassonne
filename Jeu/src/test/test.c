@@ -417,6 +417,40 @@ void test_zone_points() {
 }
 
 
+void test_nombre_de_meeples() {
+    printf("----- TEST NOMBRE DE MEEPLES ----- \n");
+
+    char *filename1 = "./../data/plateaux_tests/plateau_test_3.csv";
+    charger_fichier_csv_plateau(filename1, &plateau, 2, 2);      // plateau test
+    tlplateau = 2; tcplateau = 2;
+
+    // initialisation des joueurs
+    printf("--> Joueur 1 (Jaune) : \n");
+    initialiser_joueur(&joueur_1);
+    printf("--> Joueur 2 (Vert) : \n");
+    initialiser_joueur(&joueur_2);
+
+    // placement des meeples
+    // zone 'Route'
+    plateau[0][1].meeple.emplacement = 'S';
+    plateau[0][1].meeple.couleur = 'V';     // joueur_2
+
+    // zone 'Ville'
+    plateau[0][0].meeple.emplacement = 'S';
+    plateau[0][0].meeple.couleur = 'J';     // joueur_1
+    plateau[1][1].meeple.emplacement = 'O';
+    plateau[1][1].meeple.couleur = 'V';     // joueur_2
+
+    int *tab1 = nombre_meeples_zone(plateau[0][1], 'S');      // tab[0] = 0 et tab[1] = 1
+    printf("tab1[0] : %d - tab1[1] : %d \n", tab1[0], tab1[1]);
+    // assert(tab1[0] == 0 && tab1[1] == 1);
+    int *tab2 = nombre_meeples_zone(plateau[1][0], 'E');      // tab[0] = 1 et tab[1] = 1
+    assert(tab2[0] == 1 && tab2[1] == 1);
+
+    liberer_plateau();
+}
+
+
 void test_affichage_tuile(){
     Tuile t;
     t.N = 'V';
