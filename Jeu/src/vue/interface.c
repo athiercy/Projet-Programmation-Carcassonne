@@ -29,7 +29,7 @@
 #define SURLIGNE_JAUNE  "\033[43m"
 #define SURLIGNE_VERT   "\033[42m"
 #define SURLIGNE_BLEU   "\033[44m"
-#define SURLIGNE_VIOLET   "\033[45m"
+#define SURLIGNE_VIOLET "\033[45m"
 #define SURLIGNE_BLANC  "\033[47m"
 
 int terminal_rows,terminal_cols;
@@ -45,11 +45,11 @@ int nb_chiffres(int n)
 
 //sert à afficher une tuile de la pioche (ne marche pas pour un affichage plateau)
 void afficher_tuile(Tuile t){
-    printf("                   _ _ _ \n");
-    printf("                  |  %c  |\n",t.N);
-    afficher_texte_colore("TUILE A PLACER ->",0,joueur_actif->couleur);
-    printf(" |%c %c %c|\n",t.O,t.C,t.E);
-    printf("                  |_ %c _|\n",t.S);
+    printf("          _ _ _ \n");
+    printf("         |  %c  |\n",t.N);
+    afficher_texte_colore("TUILE -> ",0,joueur_actif->couleur);
+    printf("|%c %c %c|\n",t.O,t.C,t.E);
+    printf("         |_ %c _|\n",t.S);
 }
 
 //colorer le texte, options : 'R' 'J' 'V' 'B' 'N' (+ 'W' pour surligner en blanc/ecrire en noir), mettre 0 pour rien
@@ -82,6 +82,7 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
 
     printf("%s%s%s%s", c, s, texte, DEFAUT);
 }
+
 //affiche un charactère du tableau, coloré si besoin
 //dans le futur, si possible, colorer toutes les case d'une zone connectée avec la couleur du meeple présent
 void print_paysage(Tuile t,char direction){
@@ -267,16 +268,18 @@ void afficher_choix(int i){
         afficher_texte_colore("Rentrer les coordonnées de la tuile 1 par 1(i puis j)\n",'W','W');
     }
     if(i==2){
-        printf("Voulez vous placer un meeple\n1:OUI\n2:NON");
-
+        printf("\nChoix spéciaux : nombres négatifs\n-1 pour ouvrir l'aide\n");
+        afficher_texte_colore("Voulez vous placer un meeple\n1:OUI\n0:NON\n",'W','W');
     }
     if(i==3){
-        printf("Indiquez l'emplacement sur lequel vous souhaitez placer le meeple (N,E,S,O,C)");
+        printf("\n0 pour ouvrir l'aide\n");
+        afficher_texte_colore("Indiquez l'emplacement sur lequel vous souhaitez placer le meeple (N,E,S,O,C)\n",'W','W');
 
     }
 }
 
-void afficher_points(Tuile t, char emplacement, int points)
+//joueur=0 si les 2 gagnent, sinon le numéro du joueur
+void afficher_points(Tuile t, char emplacement, int points,int joueur)
 {
     char paysage=*obtenir_direction(&t, emplacement);
     char *zone, *direction;;
@@ -318,11 +321,64 @@ void afficher_points(Tuile t, char emplacement, int points)
             break;
     }
     if(paysage=='P')
-        printf("%s %s a %d villes complètes: +%d points\n",zone, direction,(int)points/3, points);
+        printf("%s %s a %d villes complètes: elle donne %d points\n",zone, direction,(int)points/3, points);
     else
-        printf("%s %s est complète : +%d points\n",zone, direction, points);
+        printf("%s %s est complète : elle donne %d points\n",zone, direction, points);
+    
+
+    if(joueur==1||joueur==0){
+        afficher_texte_colore("Joueur 1",0,joueur_1.couleur);
+    }
+    if(joueur==0){
+        printf(" et ");
+    }
+    if(joueur==2||joueur==0){
+        afficher_texte_colore("Joueur 2",0,joueur_1.couleur);
+    }
+    if(joueur==1||joueur==2){
+        printf(" a + de meeples, il gagne les points \n");
+    }
+    if(joueur==0){
+        printf("ont autant de de meeples, ils gagnent tous les deux les points (félicitations!) \n");
+    }
+        
+    
 }
+
+void afficher_fin_de_partie(){
+    char texte[100];
+    snprintf(texte, sizeof(texte),
+         "Joueur 1 : %d pts\n",
+         joueur_1.score);
+    afficher_texte_colore(texte,0,joueur_1.couleur);//"Joueur 1 : %d pts"
+
+    snprintf(texte, sizeof(texte),
+         "Joueur 2 : %d pts\n",
+         joueur_2.score);
+    afficher_texte_colore(texte,0,joueur_2.couleur);//"Joueur 2 : %d pts"
+
+    if(joueur_1.score>joueur_2.score){//Joueur 1 gagnant
+        int score_gagnant=joueur_1.score-joueur_2.score;
+        snprintf(texte, sizeof(texte),
+         "Joueur 1 a gagné avec %d points de différence \n",
+         score_gagnant);
+        afficher_texte_colore(texte,0,joueur_1.couleur);
+    }
+
+    if(joueur_1.score<joueur_2.score){//Joueur 2 gagnant
+        int score_gagnant=joueur_2.score-joueur_1.score;
+        snprintf(texte, sizeof(texte),
+         "Joueur 2 a gagné avec %d points de différence \n",
+         score_gagnant);
+        afficher_texte_colore(texte,0,joueur_2.couleur);
+    }
+    if(joueur_1.score==joueur_2.score){
+        printf("Egalité?");
+    }
+}
+
 void afficher_haut_interface(int i,int j){
+    printf(DEFAUT);
     taille_terminal();
     system("clear");
     affichage_joueurs();

@@ -37,6 +37,44 @@ void initialiser() {
     initialiser_joueur(&joueur_2);
 }
 
+#include <stdio.h>
+
+int lire_int()
+{
+    int x;
+    int resultat;
+
+    while (1)//boucle infinie jusqua ce que entree valide
+    {
+        resultat = scanf("%d", &x);
+        if (resultat == 1)
+        {
+            while (getchar() != '\n'); // vider le buffer
+            return x;
+        }
+        printf("Veuillez entrer un entier : ");
+        while (getchar() != '\n'); // supprimer entrée invalide
+    }
+}
+
+char lire_char()
+{
+    char c;
+    int resultat;
+    while (1)
+    {
+        resultat = scanf(" %c", &c);
+        // espace avant %c = ignore espaces et '\n'
+        if (resultat == 1)
+        {
+            while (getchar() != '\n'); // vider le reste
+            return c;
+        }
+        printf("Veuillez entrer un caractère : ");
+        while (getchar() != '\n');
+    }
+}
+
 //s'il reste au moins une tuile, renvoie l'indice dans la pioche de cette tuile, sinon renvoie -1
 //laisser au joueur le choix de repiocher
 int piocher_tuile(){
@@ -50,28 +88,29 @@ int piocher_tuile(){
 
 //place une tuile, la tourne ou repioche si besoin. si le joueur le souhaite, il peut finir la partie (renvoie une tuile avec existe==false)
 //si tout s'est bien passé, renvoie la tuile placée
-Tuile placer_tuile(int i){
+Tuile* placer_tuile(){
     bool tour_fini=0;int x=-1,y=-1;
-    int choix=-4;
+    int choix=-6;
+    int i=piocher_tuile();
+    afficher_haut_interface(0,0);
     while (!tour_fini){
-        afficher_haut_interface(0,0);
         afficher_tuile(pioche[i]);
         afficher_choix(1);
         printf("i=%d j=%d\n",x,y);
-        while(scanf("%d", &choix)!=1){
-            scanf("%d", &choix);
-        }
-        if(choix==-5){//fin de partie
+        choix=lire_int();
+        afficher_haut_interface(0,0);
+        if(choix==-5){//reinitialise coords
             printf("CHOIX : réinitialiser coordonnées\n");
             x=-1;y=-1;
         }
-        else if(choix==-4){//fin de partie
+        else if(choix==-4){//affiche aide
             printf("CHOIX : afficher aide\n");
             afficher_aide();
         }
         else if(choix==-3){//fin de partie
             printf("CHOIX : Fin de partie\n");
-            return pioche[i];
+            evaluation_fin_partie(); //met fin au programme
+            return &pioche[i];
         }
         else if(choix==-2){//repiocher
             printf("CHOIX : Repiocher\n");
@@ -82,7 +121,7 @@ Tuile placer_tuile(int i){
             printf("CHOIX : Tourner tuile\n");
             tourner_tuile(&pioche[i]);
             x=-1;y=-1;        }
-        else{
+        else if(choix>=0){
             if(x==-1)      {x=choix;}
             else if(y==-1) {y=choix;}
             if(x>=0&&y>=0){
@@ -108,17 +147,77 @@ Tuile placer_tuile(int i){
 
                 }
                 else{
-                    printf("La tuile ne suit pas la continuité du paysage ou il y a déjà une tuile\n");
+                    afficher_texte_colore("La tuile ne suit pas la continuité du paysage ou il y a déjà une tuile\n",'W','W');
                     pioche[i].i=i;
                     pioche[i].j=-1;
                     x=-1;y=-1;
-                    afficher_choix(1);
-
                 }
             }
         }
+        else{
+            afficher_texte_colore("Choix non valide\n",'W','W');
+        }
     }
-    return plateau[x][y];
+    return &plateau[x][y];
+}
+
+//place un meeple
+//renvoie 1 si placé, 0 sinon
+int placer_meeple(Tuile* t){
+    bool tour_fini=0;
+    int x=t->i, y=t->j;
+
+    afficher_haut_interface(0,0);
+    if(joueur_actif->reserve<=0){
+        printf("Vous n'avez plus de meeple\n");
+        return 0;
+    }
+    while (!tour_fini){
+        afficher_tuile(*t);
+        afficher_choix(2);
+        printf("i=%d j=%d\n",x,y);
+
+        int choix=lire_int();
+        if(choix==-1){//afficher aide
+            printf("CHOIX : afficher aide\n");
+            afficher_aide();
+        }
+        else if(choix==1){
+            afficher_choix(3);
+            char choix_emplacement=lire_char();
+            if(choix_emplacement==0){
+                printf("CHOIX : afficher aide\n");
+                afficher_aide();
+            }
+            else if(choix_emplacement=='N'||
+                    choix_emplacement=='E'||
+                    choix_emplacement=='S'||
+                    choix_emplacement=='O'||
+                    choix_emplacement=='C')
+            {
+                if(!verifier_meeple(*t,choix_emplacement)){
+                    ajouter_meeple(t,choix_emplacement,joueur_actif->couleur);
+                    printf("Meeple ajouté\n");
+                    return 1;
+
+                }
+                else{
+                    afficher_haut_interface(0,0);
+                    afficher_texte_colore("il y a déjà un meeple dans cette zone\n",'W','W');
+                }
+                
+            }
+
+            else{
+                afficher_haut_interface(0,0);
+                afficher_texte_colore("Emplacement non valide\n",'W','W');
+            }
+        }
+        else if(choix==0){
+            tour_fini=1;
+        }
+    }
+    return 0;//on n'a pas placé de meeple
 }
 
 //tourne une tuile dans le sens horaire
@@ -129,4 +228,80 @@ void tourner_tuile(Tuile* t){
     t->O=t->S;
     t->S=t->E;
     t->E=temp;
+}
+
+//donne les points d'un tableau de zones completes
+void evaluer_zone(Tuile* t) {
+    
+    char* zones_completes=verifier_zones_tuile(*t);
+    char directions[] ={'N','E','S','O','C'};
+    //points*
+    for(int i=0;i<5;i++){
+        if(zones_completes[i]!=0){
+
+            int* meeples=compter_meeples_zone(*t,directions[i]);
+            int points=zone_points(*t,directions[i]);
+            attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
+        }
+    }
+}
+
+void attribuer_points(Tuile t,char emplacement,int meeples1,int meeples2, int points){
+    /*
+    Un joueur a plus de meeples : Il remporte la totalité des points
+    Les joueurs ont le même nombre de meeples : chaque joueur remporte la totalité des points
+    */
+        if(meeples1>0||meeples2>0){
+        if (meeples1 > meeples2)
+        {
+            joueur_1.score += points;
+            afficher_points(t,emplacement,points,1);
+        }
+        else if (meeples1 < meeples2)
+        {
+            joueur_2.score += points;
+            afficher_points(t,emplacement,points,2);
+        }
+        else
+        {
+            joueur_1.score += points;
+            joueur_2.score += points;
+            afficher_points(t,emplacement,points,0);
+        }
+    }
+}
+
+
+void evaluation_fin_partie(){
+    //initialise un dv différent pour ne pas conflicter avec les fonctions
+    initialiser_dv_final();
+    char directions[] ={'N','E','S','O','C'};
+    for(int x=0;x<tlplateau;x++){
+        for(int y=0;y<tcplateau;y++){
+            Tuile *t=&plateau[x][y];
+
+            if(tuile_existe(*t)){
+                for(int i=0;i<5;i++){
+                    char* direction=obtenir_direction(t,directions[i]);
+                    if(*direction!=0&&!verifier_zone_complete(*t,*direction)){
+                        int points=0;
+                        if(*direction=='P'){
+                            //points=compter_points_pre(*t,*direction);
+                        }
+                        else{
+                            points=zone_points(*t,*direction);
+                        }
+                        enlever_zone_incomplete(*t,*direction);
+                        int* meeples=compter_meeples_zone(*t,directions[i]);
+                        attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
+                    }
+                }
+                
+            }
+        }
+    }
+
+    liberer_dv_final();
+    afficher_fin_de_partie();
+    exit(0);
 }

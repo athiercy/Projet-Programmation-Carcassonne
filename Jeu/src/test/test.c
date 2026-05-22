@@ -441,10 +441,10 @@ void test_nombre_de_meeples() {
     plateau[1][1].meeple.emplacement = 'O';
     plateau[1][1].meeple.couleur = 'V';     // joueur_2
 
-    int *tab1 = nombre_meeples_zone(plateau[0][1], 'S');      // tab[0] = 0 et tab[1] = 1
+    int *tab1 = compter_meeples_zone(plateau[0][1], 'S');      // tab[0] = 0 et tab[1] = 1
     printf("tab1[0] : %d - tab1[1] : %d \n", tab1[0], tab1[1]);
     // assert(tab1[0] == 0 && tab1[1] == 1);
-    int *tab2 = nombre_meeples_zone(plateau[1][0], 'E');      // tab[0] = 1 et tab[1] = 1
+    int *tab2 = compter_meeples_zone(plateau[1][0], 'E');      // tab[0] = 1 et tab[1] = 1
     assert(tab2[0] == 1 && tab2[1] == 1);
 
     liberer_plateau();
@@ -474,30 +474,20 @@ void test_debut_partie(){;
     initialiser();
     taille_terminal();
     printf("%d %d\n",terminal_rows,terminal_cols);
-    joueur_actif=&joueur_1;
     
-
-    int i=piocher_tuile();
-    Tuile t;t.existe=true;
-    while(nb_tuiles_restantes&&t.existe){
+    Tuile* t=&plateau[1][1];
+    while(nb_tuiles_restantes&&t->existe){
+        changer_joueur_actif();
         afficher_haut_interface(0,0);
-        assert(t.existe);
-        t=placer_tuile(i);
-        i=piocher_tuile();  
-        char* zones_continues=verifier_zones_tuile(t);
-        
-        for(int i=0;i<5;i++){
-            //char *directions ={'N','E','S','O','C'};
-            if(zones_continues[i]!=0){
-                printf("zones continues\n");
-                afficher_points(t,zones_continues[i],zone_points(t,zones_continues[i]));
-            }
-        }
-        while(getchar()!='\n'/*&&getchar()!=EOF*/); // attendre entrée
+        assert(t->existe);
+        t=placer_tuile();
+        placer_meeple(t);
+        evaluer_zone(t);
         afficher_texte_colore("Appuyez sur entrée pour continuer",'W','W');
-        getchar();
+        while(getchar()!='\n'); //attendre entrée
     }
     printf("arret");
+    evaluation_fin_partie();
 }
 
 int main(void) {

@@ -12,8 +12,9 @@ void afficher_plateau(int x,int y);
 void affichage_joueurs();
 void afficher_choix(int i);
 void afficher_texte_colore(char* texte,char couleur, char surligne);
-void afficher_points(Tuile t, char emplacement, int points);
+void afficher_points(Tuile t, char emplacement, int points,int joueur);
 void afficher_haut_interface(int i,int j);
+void afficher_fin_de_partie();
 
 
 

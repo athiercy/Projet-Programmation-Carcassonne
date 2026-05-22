@@ -10,6 +10,7 @@ void initialiser_dv();
 
 void initialiser_tuile(Tuile **p,int i,int j);
 void initialiser_joueur(Joueur* j);
+void changer_joueur_actif();
 
 void initialiser_plateau();
 void liberer_plateau();
@@ -40,10 +41,15 @@ int meme_zone_rec(Tuile t, char direction1,char direction2,Tuile* adresse_tuile)
 
 int zone_points(Tuile t, char direction);
 int zone_points_rec(Tuile t, char direction,char*** dv_dif);
-int* nombre_meeples_zone(Tuile t, char direction);
-int compter_meeples_zone(Tuile t, char direction, int **nb);
-void evaluer_zone();
-void evaluation_fin_partie();
+int* compter_meeples_zone(Tuile t, char direction);
+int compter_meeples_zone_rec(Tuile t, char direction, int **nb);
+
+void initialiser_dv_final();
+void liberer_dv_final();
+
+//compter_points_pre(*t,*direction);
+void enlever_zone_incomplete(Tuile t, char direction);
+extern char ***dv_final;
 
 
 #endif
