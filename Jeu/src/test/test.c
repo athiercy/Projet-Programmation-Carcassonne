@@ -474,17 +474,28 @@ void test_debut_partie(){;
     initialiser();
     taille_terminal();
     printf("%d %d\n",terminal_rows,terminal_cols);
-    affichage_joueurs();
-    ajouter_meeple(&plateau[1][1],'C',joueur_1.couleur);
-    afficher_plateau(0,0);
+    joueur_actif=&joueur_1;
     
 
     int i=piocher_tuile();
     Tuile t;t.existe=true;
     while(nb_tuiles_restantes&&t.existe){
+        afficher_haut_interface(0,0);
+        assert(t.existe);
         t=placer_tuile(i);
-        afficher_plateau(0,0);
-        i=piocher_tuile();        
+        i=piocher_tuile();  
+        char* zones_continues=verifier_zones_tuile(t);
+        
+        for(int i=0;i<5;i++){
+            //char *directions ={'N','E','S','O','C'};
+            if(zones_continues[i]!=0){
+                printf("zones continues\n");
+                afficher_points(t,zones_continues[i],zone_points(t,zones_continues[i]));
+            }
+        }
+        while(getchar()!='\n'/*&&getchar()!=EOF*/); // attendre entrée
+        afficher_texte_colore("Appuyez sur entrée pour continuer",'W','W');
+        getchar();
     }
     printf("arret");
 }

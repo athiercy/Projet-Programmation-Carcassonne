@@ -52,37 +52,40 @@ int piocher_tuile(){
 //si tout s'est bien passé, renvoie la tuile placée
 Tuile placer_tuile(int i){
     bool tour_fini=0;int x=-1,y=-1;
-    afficher_tuile(pioche[i]);
     int choix=-4;
-    
     while (!tour_fini){
+        afficher_haut_interface(0,0);
+        afficher_tuile(pioche[i]);
         afficher_choix(1);
+        printf("i=%d j=%d\n",x,y);
         while(scanf("%d", &choix)!=1){
             scanf("%d", &choix);
         }
-        if(choix==-4){//fin de partie
+        if(choix==-5){//fin de partie
+            printf("CHOIX : réinitialiser coordonnées\n");
+            x=-1;y=-1;
+        }
+        else if(choix==-4){//fin de partie
             printf("CHOIX : afficher aide\n");
             afficher_aide();
         }
-        if(choix==-3){//fin de partie
+        else if(choix==-3){//fin de partie
             printf("CHOIX : Fin de partie\n");
             return pioche[i];
         }
         else if(choix==-2){//repiocher
             printf("CHOIX : Repiocher\n");
             i=piocher_tuile();
-            afficher_tuile(pioche[i]);
             x=-1;y=-1;
         }
         else if(choix==-1){//tourner tuile
             printf("CHOIX : Tourner tuile\n");
             tourner_tuile(&pioche[i]);
-            afficher_tuile(pioche[i]);
             x=-1;y=-1;        }
         else{
-            if(x==-1)      {x=choix;printf("i=%d\n",x);}
-            else if(y==-1) {y=choix;printf("j=%d\n",y);}
-            if(x!=-1&&y!=-1){
+            if(x==-1)      {x=choix;}
+            else if(y==-1) {y=choix;}
+            if(x>=0&&y>=0){
                 pioche[i].i=x;
                 pioche[i].j=y;
                 if(verifier_continuite(pioche[i])&&plateau[x][y].existe==false){

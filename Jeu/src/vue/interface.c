@@ -17,17 +17,19 @@
 //couleurs affichage
 #define DEFAUT "\033[0m"
 
+#define NOIR  "\033[30m"
 #define ROUGE "\033[31m"
 #define JAUNE "\033[33m" 
 #define VERT  "\033[32m" 
 #define BLEU  "\033[34m" 
-#define NOIR  "\033[35m" //noir affiché en violet
+#define VIOLET  "\033[35m" //noir affiché en violet
+
 
 #define SURLIGNE_ROUGE  "\033[41m"
 #define SURLIGNE_JAUNE  "\033[43m"
 #define SURLIGNE_VERT   "\033[42m"
 #define SURLIGNE_BLEU   "\033[44m"
-#define SURLIGNE_NOIR   "\033[45m"
+#define SURLIGNE_VIOLET   "\033[45m"
 #define SURLIGNE_BLANC  "\033[47m"
 
 int terminal_rows,terminal_cols;
@@ -50,7 +52,7 @@ void afficher_tuile(Tuile t){
     printf("                  |_ %c _|\n",t.S);
 }
 
-//colorer le texte, options : 'R' 'J' 'V' 'B' 'N' (+ 'W' pour surligner en blanc), mettre 0 pour rien
+//colorer le texte, options : 'R' 'J' 'V' 'B' 'N' (+ 'W' pour surligner en blanc/ecrire en noir), mettre 0 pour rien
 void afficher_texte_colore(char* texte,char couleur, char surligne)
 {
     char *c = "";
@@ -62,7 +64,8 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
         case 'J': c = JAUNE; break;
         case 'V': c = VERT;  break;
         case 'B': c = BLEU;  break;
-        case 'N': c = NOIR;  break;
+        case 'N': c = VIOLET;  break;//noir affiché en violet
+        case 'W': c = NOIR;  break;
         default:  c = "\0";    break;
     }
 
@@ -72,7 +75,7 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
         case 'J': s = SURLIGNE_JAUNE; break;
         case 'V': s = SURLIGNE_VERT;  break;
         case 'B': s = SURLIGNE_BLEU;  break;
-        case 'N': s = SURLIGNE_NOIR;  break;
+        case 'N': s = SURLIGNE_VIOLET;  break;
         case 'W': s = SURLIGNE_BLANC; break;
         default:  s = "\0";       break;
     }
@@ -210,7 +213,7 @@ void afficher_aide()
 }
 
 void affichage_joueurs(){
-    taille_terminal();
+    taille_terminal();//peut etre supprimé mais pratique dans les tests
 
     //premiere ligne
     (joueur_actif==&joueur_1)?
@@ -260,7 +263,8 @@ void affichage_joueurs(){
 //emplacement meeple:3
 void afficher_choix(int i){
     if(i==1){
-        printf("\nChoix spéciaux : nombres négatifs\n-1 pour tourner la tuile\n-2 pour repiocher\n-3 pour finir la partie\n-4 pour ouvrir l'aide\nRentrer les coordonnées de la tuile 1 par 1(i puis j)\n");
+        printf("\nChoix spéciaux : nombres négatifs\n-1 pour tourner la tuile\n-2 pour repiocher\n-3 pour finir la partie\n-4 pour ouvrir l'aide\nEn cas d'erreur de coordonnées, rentrez -5\n");
+        afficher_texte_colore("Rentrer les coordonnées de la tuile 1 par 1(i puis j)\n",'W','W');
     }
     if(i==2){
         printf("Voulez vous placer un meeple\n1:OUI\n2:NON");
@@ -270,4 +274,57 @@ void afficher_choix(int i){
         printf("Indiquez l'emplacement sur lequel vous souhaitez placer le meeple (N,E,S,O,C)");
 
     }
+}
+
+void afficher_points(Tuile t, char emplacement, int points)
+{
+    char paysage=*obtenir_direction(&t, emplacement);
+    char *zone, *direction;;
+
+    switch (paysage)
+    {
+        case 'V':
+        case 'B':
+            zone = "La ville";
+            break;
+        case 'R':
+            zone = "La route";
+            break;
+        case 'A':
+            zone = "L'abbaye";
+            break;
+        case 'P':
+            zone = "Le pré";
+            break;
+    }
+    switch (emplacement){
+        case 'N':
+            direction = "nord";
+            break;
+        case 'E':
+            direction = "est";
+            break;
+        case 'S':
+            direction = "sud";
+            break;
+        case 'O':
+            direction = "ouest";
+            break;
+        case 'C':
+            direction = "centre";
+            break;
+        default:
+            direction = "";
+            break;
+    }
+    if(paysage=='P')
+        printf("%s %s a %d villes complètes: +%d points\n",zone, direction,(int)points/3, points);
+    else
+        printf("%s %s est complète : +%d points\n",zone, direction, points);
+}
+void afficher_haut_interface(int i,int j){
+    taille_terminal();
+    system("clear");
+    affichage_joueurs();
+    afficher_plateau(i,j);
 }

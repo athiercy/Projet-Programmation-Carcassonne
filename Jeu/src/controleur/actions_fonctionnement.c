@@ -730,11 +730,11 @@ int zone_points_rec(Tuile t, char direction,char*** dv_dif) {
 
     // on ajoute le nombre de points que rapporte la tuile actuelle
     //il ne reste que les routes et villes
-    if((direction == 'N' && dv_dif[x][y][0] == '\0')||
-        (direction == 'E' && dv_dif[x][y][1] == '\0')||
-        (direction == 'S' && dv_dif[x][y][2] == '\0')||
-        (direction == 'O' && dv_dif[x][y][3] == '\0')||
-        (direction == 'C' && dv_dif[x][y][4] == '\0')){ //si non visité
+    if(dv_dif[x][y][0] == '\0'&&
+        dv_dif[x][y][1] == '\0'&&
+        dv_dif[x][y][2] == '\0'&&
+        dv_dif[x][y][3] == '\0'&&
+        dv_dif[x][y][4] == '\0'){ //si tuile non visité
         if (*obtenir_direction(&t,direction) == 'R') { res = 1; }
         else{
             //c'est forcément une ville
