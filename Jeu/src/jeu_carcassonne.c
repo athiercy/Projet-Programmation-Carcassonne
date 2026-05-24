@@ -21,7 +21,7 @@ int main(void) {
         while(nb_tuiles_restantes){
         changer_joueur_actif();
         afficher_haut_interface(0,0);
-        t=placer_tuile();
+        Tuile *t=placer_tuile();
         placer_meeple(t);
         evaluer_zone(t);
 

@@ -24,7 +24,9 @@ typedef struct meeple {
 
 
 typedef struct tuile {
-    char N, E, S, O, C;     // les directions N(ord), E(st), S(ud), O(uest), C(entre)
+    /* les directions N(ord), E(st), S(ud), O(uest), C(entre)
+    Valeurs possibles: A(bbaye),R(oute),V(ille),P(re),B(lason),v(illage)*/
+    char N, E, S, O, C;     
     Meeple meeple;   // le meeple placée sur cette tuile
     int i, j;               // sa position sur le plateau
     bool existe;            // preuve de l'existence de la tuile sur le plateau

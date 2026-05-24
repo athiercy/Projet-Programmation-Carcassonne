@@ -66,7 +66,7 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
         case 'B': c = BLEU;  break;
         case 'N': c = VIOLET;  break;//noir affiché en violet
         case 'W': c = NOIR;  break;
-        default:  c = "\0";    break;
+        default:  c = "";    break;
     }
 
     // surlignage optionnel
@@ -77,7 +77,7 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
         case 'B': s = SURLIGNE_BLEU;  break;
         case 'N': s = SURLIGNE_VIOLET;  break;
         case 'W': s = SURLIGNE_BLANC; break;
-        default:  s = "\0";       break;
+        default:  s = "";       break;
     }
 
     printf("%s%s%s%s", c, s, texte, DEFAUT);
@@ -320,10 +320,11 @@ void afficher_points(Tuile t, char emplacement, int points,int joueur)
             direction = "";
             break;
     }
+    printf("\n");
     if(paysage=='P')
-        printf("%s %s a %d villes complètes: elle donne %d points\n",zone, direction,(int)points/3, points);
+        printf("%s %s de la tuile [%d,%d] a %d villes complètes: il donne %d points\n",zone, direction,t.i,t.j,(int)points/3, points);
     else
-        printf("%s %s est complète : elle donne %d points\n",zone, direction, points);
+        printf("%s %s de la tuile [%d,%d] est complète : elle donne %d points\n",zone, direction,t.i,t.j, points);
     
 
     if(joueur==1||joueur==0){
@@ -373,7 +374,7 @@ void afficher_fin_de_partie(){
         afficher_texte_colore(texte,0,joueur_2.couleur);
     }
     if(joueur_1.score==joueur_2.score){
-        printf("Egalité?");
+        printf("...Egalité?\n");
     }
 }
 

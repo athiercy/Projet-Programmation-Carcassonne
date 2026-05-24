@@ -7,6 +7,9 @@
 void liberer_dv();
 void allouer_dv();
 void initialiser_dv();
+void initialiser_dv_final();
+void liberer_dv_final();
+int direction_deja_visitee(char*** dv_tab, int x, int y, char direction);
 
 void initialiser_tuile(Tuile **p,int i,int j);
 void initialiser_joueur(Joueur* j);
@@ -35,21 +38,20 @@ int verifier_zone_complete_rec(Tuile t, char direction);
 char* verifier_zones_tuile(Tuile t);
 int verifier_continuite(Tuile t);
 int meme_zone(Tuile t, char direction1,char direction2);
-int meme_zone_rec(Tuile t, char direction1,char direction2,Tuile* adresse_tuile);
+int meme_zone_rec(Tuile t, char direction1);
 
 
 
 int zone_points(Tuile t, char direction);
-int zone_points_rec(Tuile t, char direction,char*** dv_dif);
+int zone_points_rec(Tuile t, char direction);
 int* compter_meeples_zone(Tuile t, char direction);
-int compter_meeples_zone_rec(Tuile t, char direction, int **nb);
-
-void initialiser_dv_final();
-void liberer_dv_final();
+int compter_meeples_zone_rec(Tuile t, char direction);
 
 //compter_points_pre(*t,*direction);
-void enlever_zone_incomplete(Tuile t, char direction);
-extern char ***dv_final;
+int enlever_zone(Tuile t, char direction, char*** dv_tab);
+
+extern char ***dv,***dv_dif,***dv_final;     // tableau de même taille que plateau, pour noter les directions déjà visitées
+
 
 
 #endif

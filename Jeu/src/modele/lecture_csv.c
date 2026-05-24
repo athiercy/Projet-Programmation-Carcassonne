@@ -14,7 +14,8 @@ int nb_tuiles_restantes=0;
 void charger_fichier_csv(char* nom) {
     char row[50];  // une ligne dans le fichier
     int col = 0;    // une colonne dans le fichier
-    char dir[5] = {0};  // pour stocker la première lettres de chaque paysage
+    char dir[5] = {0};  // pour stocker la première lettre de chaque paysage
+    //Valeurs possibles : A(bbaye),R(oute),V(ille),P(re),v(illage)
 
     FILE* f = fopen(nom, "r");
     pioche = (Tuile*)malloc(72 * sizeof(Tuile));    // 72 tuiles dans la pioche
@@ -24,7 +25,7 @@ void charger_fichier_csv(char* nom) {
             fgets(row, 50, f);      // recupere la ligne i du fichier csv
             char* paysage = strtok(row, ", "); // les colonnes sont séparées par virgule
             while(paysage){// parcours de la ligne mot par mot
-                if(strcmp(paysage,"village")==0){
+                if(strstr(paysage, "village") != NULL){
                     dir[col]='v';
                 }
                 else dir[col] = toupper(paysage[0]);      // lettre en majuscule
@@ -75,7 +76,7 @@ void charger_fichier_csv_plateau(char* nom, Tuile*** p, int ligs, int cols) {
                 fgets(row, 50, f);      // recupere la ligne i du fichier csv
                 char* paysage = strtok(row, ", "); // les colonnes sont séparées par virgule
                 while(paysage){// parcours de la ligne mot par mot
-                    if(strcmp(paysage,"village")==0){
+                    if(strstr(paysage, "village") != NULL){
                         dir[col]='v';
                     }
                     else dir[col] = toupper(paysage[0]);      // lettre en majuscule

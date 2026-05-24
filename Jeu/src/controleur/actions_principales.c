@@ -238,10 +238,13 @@ void evaluer_zone(Tuile* t) {
     //points*
     for(int i=0;i<5;i++){
         if(zones_completes[i]!=0){
-
             int* meeples=compter_meeples_zone(*t,directions[i]);
-            int points=zone_points(*t,directions[i]);
-            attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
+            int meeples_j1=meeples[0];
+            int meeples_j2=meeples[1];
+            if(meeples_j1>0||meeples_j2>0){
+                int points=zone_points(*t,directions[i]);
+                attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
+            }
         }
     }
 }
@@ -280,21 +283,26 @@ void evaluation_fin_partie(){
         for(int y=0;y<tcplateau;y++){
             Tuile *t=&plateau[x][y];
 
-            if(tuile_existe(*t)){
+            if(t->existe){
                 for(int i=0;i<5;i++){
-                    char* direction=obtenir_direction(t,directions[i]);
-                    if(*direction!=0&&!verifier_zone_complete(*t,*direction)){
-                        int points=0;
-                        if(*direction=='P'){
-                            //points=compter_points_pre(*t,*direction);
+                    if(!direction_deja_visitee(dv_final,x,y,directions[i])){
+                        char* paysage=obtenir_direction(t,directions[i]);
+
+                        if(*paysage!=0&&!verifier_zone_complete(*t,directions[i])){
+                            printf("zone nn complete");
+                            int* meeples=compter_meeples_zone(*t,directions[i]);
+                            int meeples_j1=meeples[0];
+                            int meeples_j2=meeples[1];
+                            if(meeples_j1>0||meeples_j2>0){
+                                int points=zone_points(*t,directions[i]); 
+                                if(points>0)
+                                    attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
+                            }
+                            enlever_zone(*t,directions[i],dv_final); 
                         }
-                        else{
-                            points=zone_points(*t,*direction);
-                        }
-                        enlever_zone_incomplete(*t,*direction);
-                        int* meeples=compter_meeples_zone(*t,directions[i]);
-                        attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
+
                     }
+
                 }
                 
             }
