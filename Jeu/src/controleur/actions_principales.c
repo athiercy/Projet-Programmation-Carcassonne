@@ -250,11 +250,12 @@ int placer_meeple(Tuile* t){
                 printf("CHOIX : afficher aide\n");
                 afficher_aide();
             }
-            else if(choix_emplacement=='N'||
+            else if((choix_emplacement=='N'||
                     choix_emplacement=='E'||
                     choix_emplacement=='S'||
                     choix_emplacement=='O'||
                     choix_emplacement=='C')
+                    &&*obtenir_direction(t,choix_emplacement)!='v')
             {
                 if(!verifier_meeple(*t,choix_emplacement)){
                     ajouter_meeple(t,choix_emplacement,joueur_actif->couleur);
