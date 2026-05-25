@@ -241,8 +241,11 @@ void evaluer_zone(Tuile* t) {
             int* meeples=compter_meeples_zone(*t,directions[i]);
             int meeples_j1=meeples[0];
             int meeples_j2=meeples[1];
+            printf("%d %d\n",meeples_j1,meeples_j2);
             if(meeples_j1>0||meeples_j2>0){
+                
                 int points=zone_points(*t,directions[i]);
+                printf("%d pts",points);
                 attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
             }
         }

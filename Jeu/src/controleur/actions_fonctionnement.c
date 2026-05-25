@@ -282,9 +282,9 @@ void ajouter_meeple(Tuile *t, char direction, char couleur) {
 }
 
 void retirer_meeple(Tuile *t) {
-    (*t).meeple.emplacement = '\0';    // retirer le meeple de la tuile
-    char c = (*t).meeple.couleur;      // recuperer la couleur du meeple
-    (*t).meeple.couleur = '\0';    // retirer le meeple de la tuile
+    t->meeple.emplacement = '\0';    // retirer le meeple de la tuile
+    char c = t->meeple.couleur;      // recuperer la couleur du meeple
+    t->meeple.couleur = '\0';    // retirer le meeple de la tuile
     // remise du meeple dans la reserve du joueur correspondant
     (joueur_1.couleur == c) ? (joueur_1.reserve += 1) : (joueur_2.reserve += 1);
 }
@@ -617,7 +617,6 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
     int x = t.i;
     int y = t.j;
     char* paysage=obtenir_direction(&t,direction); //valeur de t.direction
-    printf("ver zone ; tuile : %d %d direction : %c, paysage : %c \n",x,y,direction,*paysage);
     //on rapelle que les valeurs possibles de paysage sont A(bbaye),R(oute),V(ille),B(lason),P(re),v(illage)
 
     //conditions d'arrêt pour tout paysage
@@ -720,10 +719,8 @@ int meme_zone_rec(Tuile t, char direction1) {
 int zone_points(Tuile t, char direction) {
     //zone_points_rec appelle verifier_zone_complete qui apelle dv, donc on doit utiliser dv_dif
     initialiser_dv_dif();
-    initialiser_dv(); //dans zone_points_rec on utilise verifier_zone_complete_rec pour éviter d'avoir à réinitialiser le dv , notamment pour les prés, donc on le manipule ici
     
     int res=zone_points_rec(t,direction);
-    liberer_dv();
     liberer_dv_dif();
     return res;
 }
@@ -774,85 +771,82 @@ int zone_points_rec(Tuile t, char direction) {
 
     //cas d'un pré
     if (*paysage == 'P'){
-        //parcours similaire au parcours récursif, mais à la place de la récursion ajoute au résultat et on enlève la ville de dv si les conditions sont respectées :
+        //parcours similaire au parcours récursif, mais à la place de la récursion ajoute au résultat et on enlève la ville de dv_dif si les conditions sont respectées :
         //si direction est une ville, qu'elle n'a pas encore été visitée et qu'elle est complète
         
 
         if (direction == 'C'){ // Cas centre
             // on détourne continu pour qu'il vérifie si le voisin est une ville
-            if (continu('V', t.N) && !direction_deja_visitee(dv, x, y, 'N') && verifier_zone_complete_rec(t, 'N')){ 
-                //verifier_zone_complete_rec pour ne pas réinitialiser dv
+            if (continu('V', t.N) && !direction_deja_visitee(dv_dif, x, y, 'N') && verifier_zone_complete(t, 'N')){ 
                 res += 3;
-                enlever_zone(t, 'N', dv);
+                enlever_zone(t, 'N', dv_dif);
             }
-            if (continu('V', t.E) && !direction_deja_visitee(dv, x, y, 'E') && verifier_zone_complete_rec(t, 'E')){
+            if (continu('V', t.E) && !direction_deja_visitee(dv_dif, x, y, 'E') && verifier_zone_complete(t, 'E')){
                 res += 3;
-                enlever_zone(t, 'E', dv);
+                enlever_zone(t, 'E', dv_dif);
             }
-            if (continu('V', t.S) && !direction_deja_visitee(dv, x, y, 'S') && verifier_zone_complete_rec(t, 'S')){
+            if (continu('V', t.S) && !direction_deja_visitee(dv_dif, x, y, 'S') && verifier_zone_complete(t, 'S')){
                 res += 3;
                 enlever_zone(t, 'S', dv);
             }
-            if (continu('V', t.O) && !direction_deja_visitee(dv, x, y, 'O') && verifier_zone_complete_rec(t, 'C')){
-                printf("ville trouvée");
+            if (continu('V', t.O) && !direction_deja_visitee(dv_dif, x, y, 'O') && verifier_zone_complete(t, 'O')){
                 res += 3;
-                enlever_zone(t, 'O', dv);
+                enlever_zone(t, 'O', dv_dif);
             }
-            printf("continu : %d, dv deja visite : %d, verif zone complete : %d",continu('V', t.O),!direction_deja_visitee(dv, x, y, 'O'),verifier_zone_complete_rec(t, 'C'));
         }
 
         else if (direction == 'N'){ // Cas nord
-            if (continu('V', t.C) && !direction_deja_visitee(dv, x, y, 'C') && verifier_zone_complete_rec(t, 'C')){
+            if (continu('V', t.C) && !direction_deja_visitee(dv_dif, x, y, 'C') && verifier_zone_complete(t, 'C')){
                 res += 3;
-                enlever_zone(t, 'C', dv);
+                enlever_zone(t, 'C', dv_dif);
             }
             if (case_existe_coordonnees(x - 1, y)){ // on vérifie que la case existe vu que ça n'a pas été vérifié avant
                 Tuile casenord = plateau[x - 1][y];
-                if (continu('V', casenord.S) && !direction_deja_visitee(dv, x - 1, y, 'S') && verifier_zone_complete_rec(casenord, 'S')){
+                if (continu('V', casenord.S) && !direction_deja_visitee(dv_dif, x - 1, y, 'S') && verifier_zone_complete(casenord, 'S')){
                     res += 3;
-                    enlever_zone(casenord, 'S', dv);
+                    enlever_zone(casenord, 'S', dv_dif);
                 }
             }
         }
 
         else if (direction == 'E'){ // cas est
-            if (continu('V', t.C) && !direction_deja_visitee(dv, x, y, 'C') && verifier_zone_complete_rec(t, 'C')){
+            if (continu('V', t.C) && !direction_deja_visitee(dv_dif, x, y, 'C') && verifier_zone_complete(t, 'C')){
                 res += 3;
-                enlever_zone(t, 'C', dv);
+                enlever_zone(t, 'C', dv_dif);
             }
             if (case_existe_coordonnees(x, y + 1)){
                 Tuile caseest = plateau[x][y + 1];
-                if (continu('V', caseest.O) && !direction_deja_visitee(dv, x, y + 1, 'O') && verifier_zone_complete_rec(caseest, 'O')){
+                if (continu('V', caseest.O) && !direction_deja_visitee(dv_dif, x, y + 1, 'O') && verifier_zone_complete(caseest, 'O')){
                     res += 3;
-                    enlever_zone(caseest, 'O', dv);
+                    enlever_zone(caseest, 'O', dv_dif);
                 }
             }
         }
         
         else if (direction == 'S'){ // cas sud
-            if (continu('V', t.C) && !direction_deja_visitee(dv, x, y, 'C') && verifier_zone_complete_rec(t, 'C')){
+            if (continu('V', t.C) && !direction_deja_visitee(dv_dif, x, y, 'C') && verifier_zone_complete(t, 'C')){
                 res += 3;
-                enlever_zone(t, 'C', dv);
+                enlever_zone(t, 'C', dv_dif);
             }
             if (case_existe_coordonnees(x + 1, y)){
                 Tuile casesud = plateau[x + 1][y];
-                if (continu('V', casesud.N) && !direction_deja_visitee(dv, x + 1, y, 'N') && verifier_zone_complete_rec(casesud, 'N')){
+                if (continu('V', casesud.N) && !direction_deja_visitee(dv_dif, x + 1, y, 'N') && verifier_zone_complete(casesud, 'N')){
                     res += 3;
-                    enlever_zone(casesud, 'N', dv);
+                    enlever_zone(casesud, 'N', dv_dif);
                 }
             }
         }
 
         else if (direction == 'O'){ // cas ouest
-            if (continu('V', t.C) && !direction_deja_visitee(dv, x, y, 'C') && verifier_zone_complete_rec(t, 'C')){
+            if (continu('V', t.C) && !direction_deja_visitee(dv_dif, x, y, 'C') && verifier_zone_complete(t, 'C')){
                 res += 3;
-                enlever_zone(t, 'C', dv);
+                enlever_zone(t, 'C', dv_dif);
             }
             if (case_existe_coordonnees(x, y - 1)){
                 Tuile caseouest = plateau[x][y - 1];
-                if (continu('V', caseouest.E) && !direction_deja_visitee(dv, x, y - 1, 'E') && verifier_zone_complete_rec(caseouest, 'E')){
+                if (continu('V', caseouest.E) && !direction_deja_visitee(dv_dif, x, y - 1, 'E') && verifier_zone_complete(caseouest, 'E')){
                     res += 3;
-                    enlever_zone(caseouest, 'E', dv);
+                    enlever_zone(caseouest, 'E', dv_dif);
                 }
             }
         }
@@ -871,7 +865,7 @@ int zone_points_rec(Tuile t, char direction) {
         else if(*paysage=='V' || *paysage=='B'){
             res=1;
             if (*paysage== 'B') res++;
-            if(verifier_zone_complete_rec(t,direction)) res*=2; //quand la zone est complete on double les points
+            if(verifier_zone_complete(t,direction)) res*=2; //quand la zone est complete on double les points
             
             
         }
@@ -898,7 +892,7 @@ int zone_points_rec(Tuile t, char direction) {
 // retourne un tableau contenant le nombre de meeples appartenant a chaque joueur dans une zone
 //tab[0]: nb meeples j1, tab[1]: nb meeples j2
 int* compter_meeples_zone(Tuile t, char direction) {
-    nb_meeples[0]=nb_meeples[1]=0;//tableau de 
+    nb_meeples[0]=nb_meeples[1]=0;//tableau de meeples
 
     initialiser_dv();
     compter_meeples_zone_rec(t, direction);
@@ -926,7 +920,7 @@ int compter_meeples_zone_rec(Tuile t, char direction) {
         } else {
             nb_meeples[1]++;
         }
-        retirer_meeple(&t);
+        retirer_meeple(&plateau[x][y]);
     }
 
     ajouter_direction_dv(dv,x,y,direction);//ajout à la liste des directions visitées
