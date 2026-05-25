@@ -403,13 +403,21 @@ int verifier_continuite(Tuile t) {
     if(case_existe_coordonnees(x, y-1))pdirs[3]=plateau[x][y-1].E;// tuile Ouest, on regarde direction Est cette tuile
 
     char tdirs[4] = {t.N, t.E, t.S, t.O};   // liste des directions de la tuile a verifier
-
+    int nb_tuiles_adjacentes=0;
     for(int i=0;i<4;i++){
         if(!continu(tdirs[i],pdirs[i])&&pdirs[i]!='\0'){
             /* si la direction de la tuile a verifier != la direction de la tuile adjacente, alors la tuile a verifier ne suis PAS la continuite de l'illustration
             si la direction de cette tuile adjacente est non nulle (cas ou il n'y a pas encore de tuile placee a cette endroit) */
             return 0;
         }
+        if(pdirs[i]!='\0'){
+            nb_tuiles_adjacentes++;
+        }
+
+    }
+    if(nb_tuiles_adjacentes==0){
+        printf("%d",nb_tuiles_adjacentes);
+        return 0;
     }
     return 1;   // si tout c'est bien passe, alors la tuile a verifier suis la continuite de l'illustration
 }
