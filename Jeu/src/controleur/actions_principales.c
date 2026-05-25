@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "elements_jeu.h"
 #include "lecture_csv.h"
 #include "actions_fonctionnement.h"
@@ -19,6 +20,7 @@ Joueur* joueur_actif;
 /* --------------------------- FONCTIONS UTILITAIRES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
+//renvoie un int rentré par l'utilisateur
 int lire_int(){
     int x;
     int resultat;
@@ -34,6 +36,7 @@ int lire_int(){
     }
 }
 
+//renvoie un char rentré par l'utilisateur
 char lire_char(){
     char c;
     int resultat;
@@ -52,6 +55,7 @@ char lire_char(){
 /* --------------------------- FONCTIONS SECONDAIRES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
+//choix utilisateur de la couleur
 char choix_couleur(){
     int couleur_invalide = 1, couleur_non_unique=1;
     char couleur;
@@ -72,10 +76,9 @@ char choix_couleur(){
 }
 
 //s'il reste au moins une tuile, renvoie l'indice dans la pioche de cette tuile, sinon renvoie -1
-//laisser au joueur le choix de repiocher
 int piocher_tuile(){
     while(nb_tuiles_restantes){
-        int i = rand() % 72;  //0 à 71
+        int i = rand() % nb_tuiles_total;  //0 à nb_tuiles total
         if(pioche[i].existe==false){
         return i;}
     }
@@ -92,6 +95,7 @@ void tourner_tuile(Tuile* t){
     t->E=temp;
 }
 
+//ajoute les points au(x) joueur(s) qui ont gagnés et l'affiche
 void attribuer_points(Tuile t,char emplacement,int meeples1,int meeples2, int points){
     /*
     Un joueur a plus de meeples : Il remporte la totalité des points
@@ -121,8 +125,9 @@ void attribuer_points(Tuile t,char emplacement,int meeples1,int meeples2, int po
 /* ---------------------------------------------------------------------------- */
 
 
-
+//charge le csv, initialise la tuile et le plateau, demande la couleur aux joueurs et les initialise
 void initialiser() {
+    system("clear");
     char *ftuiles = "./../data/tuiles_base_simplifiees.csv";
 
     //initialisation de la pioche
@@ -153,7 +158,7 @@ Tuile* placer_tuile(){
     while (!tour_fini){
         afficher_tuile(pioche[i]);
         afficher_choix(1);
-        printf("i=%d j=%d\n",x,y);
+        printf("Ligne=%d Colonne=%d\n",x,y);
         choix=lire_int();
         afficher_haut_interface(0,0);
         if(choix==-5){//reinitialise coords
@@ -218,8 +223,7 @@ Tuile* placer_tuile(){
     return &plateau[x][y];
 }
 
-//place un meeple
-//renvoie 1 si placé, 0 sinon
+//place un meeple et renvoie s'il a été placé
 int placer_meeple(Tuile* t){
     bool tour_fini=0;
     int x=t->i, y=t->j;
@@ -232,7 +236,7 @@ int placer_meeple(Tuile* t){
     while (!tour_fini){
         afficher_tuile(*t);
         afficher_choix(2);
-        printf("i=%d j=%d\n",x,y);
+        printf("Ligne=%d Colonne=%d\n",x,y);
 
         int choix=lire_int();
         if(choix==-1){//afficher aide
@@ -277,9 +281,9 @@ int placer_meeple(Tuile* t){
     return 0;//on n'a pas placé de meeple
 }
 
-//donne les points d'un tableau de zones completes
+//distribue les points d'un tableau de zones completes
 void evaluer_zone(Tuile* t) {
-    
+    afficher_haut_interface(0,0);
     char* zones_completes=verifier_zones_tuile(*t);
     char directions[] ={'N','E','S','O','C'};
     //points*
@@ -296,11 +300,13 @@ void evaluer_zone(Tuile* t) {
     }
 }
 
+//lancé quand le joueur souhaite arrêter ou qu'il n'y a plus de tuiles
+//attribue tous les points des zones incomplètes, affiche le gagnant et met fin au programme
 void evaluation_fin_partie(){
     //initialise un dv différent pour ne pas conflicter avec les fonctions
     initialiser_dv_final();
     afficher_haut_interface(0,0);
-    printf("FIN DE PARTIE");
+    afficher_texte_colore("FIN DE PARTIE\n",'W','W');
     char directions[] ={'N','E','S','O','C'};
     for(int x=0;x<tlplateau;x++){
         for(int y=0;y<tcplateau;y++){

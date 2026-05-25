@@ -41,6 +41,7 @@ int terminal_rows,terminal_cols;
 /* --------------------------- FONCTIONS UTILITAIRES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
+//renvoie le nombre de lignes et de colonnes du terminal selon l'OS
 void taille_terminal(){
     /*
     le code pour déterminer la taille des lignes et des colonnes est issu de stackoverflow
@@ -60,14 +61,15 @@ void taille_terminal(){
 
 }
 
-int nb_chiffres(int n)
-{
+//renvoie le nombre de chiffres dans un nombre
+int nb_chiffres(int n){
     char buffer[4];
     sprintf(buffer, "%d", n);
     return strlen(buffer);
 }
 
-//colorer le texte, options : 'R' 'J' 'V' 'B' 'N' (+ 'W' pour surligner en blanc/ecrire en noir), mettre 0 pour rien
+//colore le texte
+//options : 'R' 'J' 'V' 'B' 'N' (+ 'W' pour surligner en blanc/ecrire en noir), 0 pour rien
 void afficher_texte_colore(char* texte,char couleur, char surligne)
 {
     char *c = "";
@@ -98,7 +100,7 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
     printf("%s%s%s%s", c, s, texte, DEFAUT);
 }
 
-//affiche un charactère du tableau, coloré si besoin
+//affiche un charactère du tableau, coloré s'il y a un meeple
 void print_paysage(Tuile t,char direction){
     char paysage=*obtenir_direction(&t,direction);
     if(paysage=='\0'){printf(" ");}
@@ -109,6 +111,7 @@ void print_paysage(Tuile t,char direction){
     }
 }
 
+//imprime " "*nb_espaces, utilisé pour centrer différents affichages 
 void imprimer_espaces(int nb_espaces){
     for (int i = 0; i < nb_espaces; i++)
     {
@@ -191,7 +194,10 @@ void afficher_plateau(int x,int y)
     }
 }
 
-void affichage_joueurs(){
+//affiche, centré sur le terminal et coloré selon les couleurs des joueurs
+//JOUEUR 1  x pts                                       x pts JOUEUR 2
+//reserve*meeples                                     reserve*meeples
+void afficher_joueurs(){
     //premiere ligne
     (joueur_actif==&joueur_1)?
         afficher_texte_colore("JOUEUR 1",0,joueur_1.couleur) :
@@ -237,11 +243,12 @@ void affichage_joueurs(){
 /* --------------------------- FONCTIONS PRINCIPALES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
+//initialise la taille du terminal, supprime tout le terminal précédent, afficher_joueurs, nb_tuiles_restantes, le plateau à partir de la case i j
 void afficher_haut_interface(int i,int j){
     taille_terminal();
     system("clear");
-    affichage_joueurs();
-    printf("Nombre de tuiles restantes : %d",nb_tuiles_restantes\n);
+    afficher_joueurs();
+    printf("Nombre de tuiles restantes : %d\n",nb_tuiles_restantes);
     afficher_plateau(i,j);
 }
 
@@ -254,7 +261,7 @@ void afficher_tuile(Tuile t){
     printf("         |_ %c _|\n",t.S);
 }
 
-//affiche le rapport d'analyse/aide dans le lecteur pdf par défaut
+//affiche les règles du jeu dans le lecteur pdf par défaut
 void afficher_aide()
 {
     const char *nom="../../documentation/rapport_danalyse/rapport_danalyse.pdf";
@@ -276,8 +283,8 @@ poser un meeple :2
 emplacement meeple:3*/
 void afficher_choix(int i){
     if(i==1){
-        printf("\nChoix spéciaux : nombres négatifs\n-1 pour tourner la tuile\n-2 pour repiocher\n-3 pour finir la partie\n-4 pour ouvrir l'aide\nEn cas d'erreur de coordonnées, rentrez -5\n");
-        afficher_texte_colore("Rentrer les coordonnées de la tuile 1 par 1(i puis j)\n",'W','W');
+        printf("\nChoix spéciaux : nombres négatifs\n-1 pour tourner la tuile\n-2 pour repiocher\n-3 pour finir la partie\n-4 pour ouvrir l'aide\n-5 en cas d'erreur de coordonnées\n");
+        afficher_texte_colore("Rentrer les coordonnées de la tuile (d'abord ligne, puis ENTREE,colonne,ENTREE)\n",'W','W');
     }
     if(i==2){
         printf("\nChoix spéciaux : nombres négatifs\n-1 pour ouvrir l'aide\n");
@@ -290,7 +297,7 @@ void afficher_choix(int i){
     }
 }
 
-//joueur=0 si les 2 gagnent, sinon le numéro du joueur
+//affiche quelle zone rapporte des points, le nombre de points et le ou les joueurs qui ont gagné les points
 void afficher_points(Tuile t, char emplacement, int points,int joueur)
 {
     char paysage=*obtenir_direction(&t, emplacement);
@@ -346,7 +353,7 @@ void afficher_points(Tuile t, char emplacement, int points,int joueur)
         printf(" et ");
     }
     if(joueur==2||joueur==0){
-        afficher_texte_colore("Joueur 2",0,joueur_1.couleur);
+        afficher_texte_colore("Joueur 2",0,joueur_2.couleur);
     }
     if(joueur==1||joueur==2){
         printf(" a + de meeples, il gagne les points \n");
@@ -358,8 +365,10 @@ void afficher_points(Tuile t, char emplacement, int points,int joueur)
     
 }
 
+//affiche les scores des 2 joueurs et qui a gagné
 void afficher_fin_de_partie(){
     char texte[100];
+    printf("\n");
     snprintf(texte, sizeof(texte),
          "Joueur 1 : %d pts\n",
          joueur_1.score);
@@ -369,6 +378,8 @@ void afficher_fin_de_partie(){
          "Joueur 2 : %d pts\n",
          joueur_2.score);
     afficher_texte_colore(texte,0,joueur_2.couleur);//"Joueur 2 : %d pts"
+
+    printf("\n");
 
     if(joueur_1.score>joueur_2.score){//Joueur 1 gagnant
         int score_gagnant=joueur_1.score-joueur_2.score;
@@ -386,6 +397,6 @@ void afficher_fin_de_partie(){
         afficher_texte_colore(texte,0,joueur_2.couleur);
     }
     if(joueur_1.score==joueur_2.score){
-        printf("...Egalité?\n");
+        afficher_texte_colore("...Egalité?\n",'W','W');
     }
 }

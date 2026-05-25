@@ -42,7 +42,7 @@ extern Tuile *pioche;        // un tableau 1D de tuiles
 extern Joueur joueur_1;
 extern Joueur joueur_2;
 extern Joueur* joueur_actif;
-extern int nb_tuiles_restantes;
+extern int nb_tuiles_total,nb_tuiles_restantes;
 
 
 #endif

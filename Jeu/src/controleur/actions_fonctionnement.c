@@ -235,6 +235,7 @@ void initialiser_plateau() {
 
     ajouter_tuile_plateau(pioche[0],1,1);// placement de la tuile de depart au centre du plateau
     retirer_tuile_pioche(0);// retrait de la tuile centrale de la pioche
+    nb_tuiles_restantes--; //enlever une tuile du nb de tuiles restantes 
 }
 
 //supprime le plateau
@@ -406,7 +407,6 @@ int verifier_continuite(Tuile t) {
 
     }
     if(nb_tuiles_adjacentes==0){
-        printf("%d",nb_tuiles_adjacentes);
         return 0;
     }
     return 1;   // si tout c'est bien passe, alors la tuile a verifier suis la continuite de l'illustration
@@ -524,7 +524,7 @@ int verifier_meeple_rec(Tuile t, char direction){
     return (resultats.res1 == 1 || resultats.res2 == 1 || resultats.res3 == 1 || resultats.res4 == 1);     
 }
 
-//renvoie 1 si on trouve un meeple, 0 sinon
+//renvoie si on trouve un meeple
 int verifier_meeple(Tuile t, char direction) {
     initialiser_dv();
     int res=verifier_meeple_rec(t,direction);
@@ -599,47 +599,10 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
     return !(resultats.res1 == 0 || resultats.res2 == 0 || resultats.res3 == 0 || resultats.res4 == 0);
 }
 
-//renvoie 1 si la zone est complète, 0 sinon, (renvoie automatiquement 0 pour pré et village)
+//renvoie si la zone est complète (renvoie automatiquement 0 pour pré et village)
 int verifier_zone_complete(Tuile t, char direction) {
     initialiser_dv();
     int res = verifier_zone_complete_rec(t,direction);
-    liberer_dv();
-    return res;
-}
-
-
-
-
-int meme_zone_rec(Tuile t, char direction1) {
-    Res_recursion resultats;     // resultat des appels recursifs de la fonction
-    
-    // indice de la tuile actuelle
-    int x = t.i;
-    int y = t.j;
-
-    //conditions d'arrêt
-
-    if(!case_existe(x,y)){ return 0;}//si case n'existe pas, on arrête
-    if(direction_deja_visitee(dv,x,y,direction1)){return 0;}//si direction déjà visitée
-    if(obtenir_direction(&plateau[x][y],direction1)==autre_direction){return 1;}//on a trouvé la même tuile, et la même direction
-    
-    //si t.direction1 existe, non visité et n'est pas &t.direction1 != &tuile_originale.direction2
-
-    ajouter_direction_dv(dv,x,y,direction1);//ajout à la liste des directions visitées
-    resultats=recursion(t,direction1,meme_zone_rec);//fait meme_zone_rec pour tout voisin existant et dont le paysage est identique
-
-
-    //retourne si un des voisins a trouvé adresse_tuile->direction2
-    return ((resultats.res1 == 1) || (resultats.res2 == 1) || (resultats.res3 == 1) || (resultats.res4 == 1));
-}
-
-//utilisé dans verifier_zones_tuiles
-//renvoie 1 si direction1 et direction2 dont partie de la même zone, 0 sinon
-int meme_zone(Tuile t, char direction1,char direction2) {
-    initialiser_dv();
-    if(continu(direction1,direction2)) return 0; //si ils ne font pas partie du même type de paysage, on arrête immédiatement
-    autre_direction=obtenir_direction(&plateau[t.i][t.j],direction2);
-    int res = meme_zone_rec(t,direction1);
     liberer_dv();
     return res;
 }
@@ -772,7 +735,6 @@ int zone_points_rec(Tuile t, char direction) {
                 }
             }
         }
-    printf("tuile : %d %d pre: %c points : %d\n",x,y,direction,res);
     }
 
     //cas des routes et villes
@@ -808,7 +770,7 @@ int zone_points_rec(Tuile t, char direction) {
     return res +(resultats.res1 + resultats.res2 + resultats.res3 + resultats.res4);   
 }
 
-// retourne le nombre de points gagnes pour une zone
+//ranvoie le nombre de points gagnes pour une zone
 int zone_points(Tuile t, char direction) {
     //zone_points_rec appelle verifier_zone_complete qui apelle dv, donc on doit utiliser dv_dif
     initialiser_dv_dif();
@@ -828,10 +790,8 @@ int compter_meeples_zone_rec(Tuile t, char direction) {
     int y = t.j;
 
     // conditions d'arrêt
-
     if(!case_existe(x,y)){ return 0;}//si case n'existe pas, on arrête
     if(direction_deja_visitee(dv,x,y,direction)){return 0;}//si direction déjà visitée
-
     //si il y a un meeple sur cette zone de la tuile, on ajoute +1 au joueur correspondant, et on l'enlève
     if (t.meeple.emplacement == direction) {
         // verifier la couleur
@@ -850,8 +810,8 @@ int compter_meeples_zone_rec(Tuile t, char direction) {
     return 0;//fin de la recherche
 }
     
-// retourne un tableau contenant le nombre de meeples appartenant a chaque joueur dans une zone, en profite pour retirer les meeples au passage
-//tab[0]: nb meeples j1, tab[1]: nb meeples j2
+//renvoie un tableau contenant le nombre de meeples appartenant a chaque joueur dans une zone, en profite pour retirer les meeples au passage
+//tab[0]: joueur1, tab[1]: joueur2
 int* compter_meeples_zone(Tuile t, char direction) {
     nb_meeples[0]=nb_meeples[1]=0;//tableau de meeples
 
@@ -875,7 +835,6 @@ void enlever_zone(Tuile t, char direction, char*** dv_tab){
     ajouter_direction_dv(dv_tab, x, y, direction);
 
     //parcours des voisins, on n'utilise pas recursion() parce que enlever zone a un paramètre en plus
-    
     if(direction == 'C') {//Cas centre
         if(continu(t.C, t.N))
             enlever_zone(t, 'N',dv_tab);
@@ -931,37 +890,20 @@ void enlever_zone(Tuile t, char direction, char*** dv_tab){
 }
 
 
-//renvoie un tab[5] où chaque case est soit 0 soit le char d'une zone complète unique
+//renvoie char tab[5] où chaque case est soit 0 soit le char d'une zone complète unique
 char* verifier_zones_tuile(Tuile t) {
+    initialiser_dv_dif();
     char *tab = (char*)malloc(5 * sizeof(char));    // tableau des emplacements des zones completes
-
+    char directions[] ={'N','E','S','O','C'};
     for (int i = 0; i < 5; i++) {
-        tab[i] = '\0';  // initialisation de la case du tableau finale
-    }
-    // verifie si la direction appartient a une zone complete, si oui on l'ajoute aux zones complètes
-    if (verifier_zone_complete(t, 'N')) {tab[0] = 'N';}
-    if (verifier_zone_complete(t, 'E')) {tab[1] = 'E';} 
-    if (verifier_zone_complete(t, 'S')) {tab[2] = 'S';} 
-    if (verifier_zone_complete(t, 'O')) {tab[3] = 'O';} 
-    if (verifier_zone_complete(t, 'C')) {tab[4] = 'C';} 
-
-    //chercher tt les directions qui font partie d'une même zone sauf la première, pour ne pas compter 2* la mm zone
-    //on compare toutes les directions [i,5[ avec toutes les directions [i+1,5[
-    
-    for(int i=0;i<5;i++){
-        if(tab[i]!='\0'){
-            char directioni=*obtenir_direction(&t,tab[i]);
-            for(int j=i+1;j<5;j++){ //parcours toute direction après i
-                if(tab[j]!='\0'){
-                    char directionj=*obtenir_direction(&t,tab[j]);
-                    int identique=meme_zone(t,directioni,directionj);
-                    if(identique){
-                        tab[j]='\0'; //si t.tab[i] est connecté à t.tab[j] alors on supprime tab[j]
-                    }
-                }
+        if (!direction_deja_visitee(dv_dif,t.i,t.j,directions[i])
+            &&verifier_zone_complete(t, directions[i])) {
+                tab[i] = directions[i];           //ajoute au tableau final
+                enlever_zone(t,directions[i],dv_dif);    //évite d'ajouter 2* la même zone
             }
-        }
+        else tab[i] = '\0';//la zone est soit non complète soit connectée à une autre direction déjà visitée
     }
+    liberer_dv_dif();
 
     return tab;
 }

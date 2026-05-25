@@ -1,5 +1,5 @@
 ﻿#include <stdio.h>
-#include <stdlib.h> //system et srand
+#include <stdlib.h> //srand
 #include <time.h> //time
 
 #include "actions_fonctionnement.h"
@@ -7,9 +7,8 @@
 #include "interface.h"
 
 int main(void) {
-    srand(time(NULL));
-    system("clear");
-    initialiser();
+    srand(time(NULL));  //initialise random pour piocher_tuile
+    initialiser();  
     
     while(nb_tuiles_restantes){
         changer_joueur_actif();
