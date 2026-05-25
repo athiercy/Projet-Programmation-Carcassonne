@@ -1,11 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
+
 #include "elements_jeu.h"
 #include "actions_fonctionnement.h"
 
 
-/* -------------------- DECLARATION DES VARIABLES GLOABLES -------------------- */
+/* -------------------- DECLARATION DES VARIABLES GLOBALES -------------------- */
 /* ---------------------------------------------------------------------------- */
 
 // Variables globales declarees dans le fichier "elements_jeu.h" 
@@ -164,8 +164,64 @@ void liberer_dv_final() {
 /* ------------------ INITIALISATION & ACTIONS SUR GLOBALES ------------------ */
 /* ---------------------------------------------------------------------------- */
 
+//TUILES (+pioche & meeples)
+
+//place une tuile vide dans le plateau **p aux coordonnées i j
+void initialiser_tuile(Tuile **p,int i,int j){
+    p[i][j].N = '\0';
+    p[i][j].E = '\0';
+    p[i][j].S = '\0';
+    p[i][j].O = '\0';
+    p[i][j].C = '\0';
+
+    p[i][j].i = i;
+    p[i][j].j = j;
+    p[i][j].existe = false;
+    p[i][j].meeple.couleur = '\0';
+    p[i][j].meeple.emplacement = '\0';
+}
+
+//copie une tuile dans plateau[x][y], corrige ses coordonnées et son .existe
+void ajouter_tuile_plateau(Tuile t, int x, int y){
+    plateau[x][y] = t; // ajouter au plateau
+    plateau[x][y].i=x;
+    plateau[x][y].j=y;
+    plateau[x][y].existe = true;
+}
+
+//vide pioche[i] (coordonnées=\0, .i=i,.j=-1,.existe=true)
+void retirer_tuile_pioche(int i){
+    pioche[i].N = '\0';
+    pioche[i].E = '\0';
+    pioche[i].S = '\0';
+    pioche[i].O = '\0';
+    pioche[i].C = '\0'; // retirer de la pioche
+    pioche[i].i = i;
+    pioche[i].j = -1;
+    pioche[i].existe = true; // la tuile existe sur le plateau (techniquement ça suffit mais on est prudents)
+}
+
+//met un meeple dans t->meeple et l'enlève de la réserve du joueur actif
+void ajouter_meeple(Tuile *t, char direction, char couleur) {
+    t->meeple.emplacement = direction;
+    t->meeple.couleur = couleur;
+    // retirer un meeple dans la reserve du joueur correspondant
+    (joueur_1.couleur == couleur) ? (joueur_1.reserve -= 1) : (joueur_2.reserve -= 1);
+}
+
+//enlève un meeple de t->meeple et le remet de la réserve du joueur dont couleur=meeple.couleur
+void retirer_meeple(Tuile *t) {
+    t->meeple.emplacement = '\0';    // retirer le meeple de la tuile
+    char c = t->meeple.couleur;      // recuperer la couleur du meeple
+    t->meeple.couleur = '\0';    // retirer le meeple de la tuile
+    // remise du meeple dans la reserve du joueur correspondant
+    (joueur_1.couleur == c) ? (joueur_1.reserve += 1) : (joueur_2.reserve += 1);
+}
+
+
 //PLATEAU
 
+//alloue un plateau de 3*3, rempli de tuiles vides, avec la première tuile de la pioche au centre
 void initialiser_plateau() {
     tlplateau = 3;
     tcplateau = 3;
@@ -181,6 +237,7 @@ void initialiser_plateau() {
     retirer_tuile_pioche(0);// retrait de la tuile centrale de la pioche
 }
 
+//supprime le plateau
 void liberer_plateau() {
     for (int i = 0; i < tlplateau; i++) {
         free(plateau[i]);
@@ -239,81 +296,16 @@ void etendre_plateau(char direction) {
 }
 
 
-//TUILES (+pioche & meeples)
-
-void initialiser_tuile(Tuile **p,int i,int j){
-    p[i][j].N = '\0';
-    p[i][j].E = '\0';
-    p[i][j].S = '\0';
-    p[i][j].O = '\0';
-    p[i][j].C = '\0';
-
-    p[i][j].i = i;
-    p[i][j].j = j;
-    p[i][j].existe = false;
-    p[i][j].meeple.couleur = '\0';
-    p[i][j].meeple.emplacement = '\0';
-}
-
-void ajouter_tuile_plateau(Tuile t, int x, int y){
-    plateau[x][y] = t; // ajouter au plateau
-    plateau[x][y].i=x;
-    plateau[x][y].j=y;
-    plateau[x][y].existe = true;
-}
-
-void retirer_tuile_pioche(int i){
-    pioche[i].N = '\0';
-    pioche[i].E = '\0';
-    pioche[i].S = '\0';
-    pioche[i].O = '\0';
-    pioche[i].C = '\0'; // retirer de la pioche
-    pioche[i].i = i;
-    pioche[i].j = -1;
-    pioche[i].existe = true; // techniquement ça suffit mais on est prudents
-}
-
-
-void ajouter_meeple(Tuile *t, char direction, char couleur) {
-    (*t).meeple.emplacement = direction;
-    (*t).meeple.couleur = couleur;
-    // retirer un meeple dans la reserve du joueur dont c'est le tour
-    (joueur_1.couleur == couleur) ? (joueur_1.reserve -= 1) : (joueur_2.reserve -= 1);
-}
-
-void retirer_meeple(Tuile *t) {
-    t->meeple.emplacement = '\0';    // retirer le meeple de la tuile
-    char c = t->meeple.couleur;      // recuperer la couleur du meeple
-    t->meeple.couleur = '\0';    // retirer le meeple de la tuile
-    // remise du meeple dans la reserve du joueur correspondant
-    (joueur_1.couleur == c) ? (joueur_1.reserve += 1) : (joueur_2.reserve += 1);
-}
-
-
 //JOUEURS
 
-void initialiser_joueur(Joueur *j){
+//initialise la structure Joueur
+void initialiser_joueur(Joueur *j,char couleur){
     j->score = 0;
     j->reserve = 7;
-    j->couleur = '\0';
-
-    bool couleur_invalide = !(j->couleur == 'R' || j->couleur == 'J' || j->couleur == 'V' || j->couleur == 'B' || j->couleur == 'N');
-    // si c'est le joueur_1 qui choisit on n'a pas besoin de comparer, par contre si c'est le joueur_2
-    // on compare la couleur avec le joueur_1
-    bool couleur_non_unique = (j == &joueur_2) ? (joueur_1.couleur == joueur_2.couleur) : 0;
-
-    while (couleur_invalide || couleur_non_unique)
-
-    {
-        printf("Choisir une couleur (R(ouge), J(aune), V(ert), B(leu), N(oir)) : ");
-        scanf("%c", &j->couleur);
-        getchar();
-        couleur_invalide = !(j->couleur == 'R' || j->couleur == 'J' || j->couleur == 'V' || j->couleur == 'B' || j->couleur == 'N');
-        couleur_non_unique = (j == &joueur_2) ? (joueur_1.couleur == joueur_2.couleur) : 0;
-    }
+    j->couleur = couleur;
 }
 
-//initialise joueur_actif si null sinon change le joueur 
+//si joueur_actif existe déjà, change le joueur sinon initialise à joueur 1
 void changer_joueur_actif(){
     if(joueur_actif!=&joueur_1&&joueur_actif!=&joueur_2){ //initialiser
         joueur_actif=&joueur_1;
@@ -343,7 +335,7 @@ void ajouter_direction_dv(char*** dv_tab, int x, int y, char direction){
 /* --------------------------- FONCTIONS UTILITAIRES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
-// vérifie si une direction est déjà visitée
+// vérifie si une direction est déjà visitée dans un dv
 int direction_deja_visitee(char*** dv_tab, int x, int y, char direction){
     // dv[x][y][_] == '\0' => la direction de cette tuile n'a pas deja ete visitee
     // N=0 E=1 S=2 O=3 C=4
@@ -357,14 +349,13 @@ int direction_deja_visitee(char*** dv_tab, int x, int y, char direction){
     return 0;
 }
 
-// verifie si une case existe sur le plateau en connaissant ses coordonnees
-// renvoie 1 si existe, sinon 0
-int case_existe_coordonnees(int i, int j) {
+// vérifie si une case existe sur le plateau
+int case_existe(int i, int j) {
     if (i < 0 || i >= tlplateau || j < 0 || j >= tcplateau) { return 0; }
     return 1;
 }
 
-//transforme un char direction en un pointeur vers la direction de la tuile
+//transforme un char direction en un pointeur vers la direction de la tuile (&t->direction)
 char* obtenir_direction(Tuile *t, char direction) {
     switch(direction) {
         case 'N':
@@ -382,25 +373,24 @@ char* obtenir_direction(Tuile *t, char direction) {
     }
 }
 
-//simple fonction pour vérifier si direction1==direction2 (sans oublier les blasons)
-//attention : ne prend pas en compte les \0: les traiter à part
+//vérifier si direction1==direction2 (sans oublier les blasons)
+// /!\ : ne prend pas en compte les \0: les traiter à part
 int continu(char direction1,char direction2){
     return (direction1 == direction2 || (direction1 == 'V' && direction2 == 'B') || (direction1 == 'B' && direction2 == 'V'));
 }
 
-//utilisé pour vérifier si on peut placer une tuile
-//renvoie 1 si continu, sinon 0
+//vérifie si on peut placer une tuile
 int verifier_continuite(Tuile t) {
     int x = t.i;    // indice de la tuile a verifier
     int y = t.j;
-    if(!case_existe_coordonnees(x,y)) return 0;
+    if(!case_existe(x,y)) return 0;
     char pdirs[4]={0};
 
     // liste des des directions à regarder sur une des tuiles adjacentes
-    if(case_existe_coordonnees(x-1, y))pdirs[0]=plateau[x-1][y].S;// tuile Nord, on regarde direction Sud cette tuile
-    if(case_existe_coordonnees(x, y+1))pdirs[1]=plateau[x][y+1].O;// tuile Est, on regarde direction Ouest cette tuile
-    if(case_existe_coordonnees(x+1, y))pdirs[2]=plateau[x+1][y].N;// tuile Sud, on regarde direction Nord de cette tuile
-    if(case_existe_coordonnees(x, y-1))pdirs[3]=plateau[x][y-1].E;// tuile Ouest, on regarde direction Est cette tuile
+    if(case_existe(x-1, y))pdirs[0]=plateau[x-1][y].S;// tuile Nord, on regarde direction Sud cette tuile
+    if(case_existe(x, y+1))pdirs[1]=plateau[x][y+1].O;// tuile Est, on regarde direction Ouest cette tuile
+    if(case_existe(x+1, y))pdirs[2]=plateau[x+1][y].N;// tuile Sud, on regarde direction Nord de cette tuile
+    if(case_existe(x, y-1))pdirs[3]=plateau[x][y-1].E;// tuile Ouest, on regarde direction Est cette tuile
 
     char tdirs[4] = {t.N, t.E, t.S, t.O};   // liste des directions de la tuile a verifier
     int nb_tuiles_adjacentes=0;
@@ -434,9 +424,7 @@ typedef struct {
     int res4;
 } Res_recursion;
 
-//fonctions de parcours de voisins, plusieurs versions selon les paramètres de fonction_rec
-
-//recursion basique : effectue le parcours des voisins selon la fonction récursive donnée, renvoie une structure {res1,...,res4}. Ne vérifie pas si les directions sont déjà visitées.
+//PARCOURS DE VOISINS: recursion basique, effectue le parcours des voisins selon la fonction récursive donnée, renvoie une structure {res1,...,res4}. Ne vérifie pas si les directions sont déjà visitées.
 Res_recursion recursion(Tuile t,char direction,int (*fonction_rec)(Tuile, char)){
 
     Res_recursion r = {-1, -1, -1, -1}; // resultat des appels recursifs de la fonction
@@ -461,7 +449,7 @@ Res_recursion recursion(Tuile t,char direction,int (*fonction_rec)(Tuile, char))
     else if(direction == 'N') {//Cas nord
         if(continu(t.N, t.C))
             r.res1 = fonction_rec(t, 'C');
-        if(case_existe_coordonnees(x-1, y)) {//on vérifie que la case existe vu que ça n'a pas été vérifié avant
+        if(case_existe(x-1, y)) {//on vérifie que la case existe vu que ça n'a pas été vérifié avant
             Tuile casenord = plateau[x-1][y];
             if(continu(t.N, casenord.S))
                 r.res2 = fonction_rec(casenord, 'S');//direction = direction inverse de la case voisine
@@ -471,7 +459,7 @@ Res_recursion recursion(Tuile t,char direction,int (*fonction_rec)(Tuile, char))
     else if(direction == 'E') {//cas est
         if(continu(t.E, t.C))
             r.res1 = fonction_rec(t, 'C');
-        if(case_existe_coordonnees(x, y+1)) {
+        if(case_existe(x, y+1)) {
             Tuile caseest = plateau[x][y+1];
             if(continu(t.E, caseest.O))
                 r.res2 = fonction_rec(caseest, 'O');
@@ -481,7 +469,7 @@ Res_recursion recursion(Tuile t,char direction,int (*fonction_rec)(Tuile, char))
     else if(direction == 'S') {//cas sud 
         if(continu(t.S, t.C))
             r.res1 = fonction_rec(t, 'C');
-        if(case_existe_coordonnees(x+1, y)) {
+        if(case_existe(x+1, y)) {
             Tuile casesud = plateau[x+1][y];
             if(continu(t.S, casesud.N))
                 r.res2 = fonction_rec(casesud, 'N');
@@ -491,7 +479,7 @@ Res_recursion recursion(Tuile t,char direction,int (*fonction_rec)(Tuile, char))
     else if(direction == 'O') {//cas ouest
         if(continu(t.O, t.C))
             r.res1 = fonction_rec(t, 'C');
-        if(case_existe_coordonnees(x, y-1)) {
+        if(case_existe(x, y-1)) {
             Tuile caseouest = plateau[x][y-1];
             if(continu(t.O, caseouest.E))
                 r.res2 = fonction_rec(caseouest, 'E');
@@ -502,87 +490,16 @@ Res_recursion recursion(Tuile t,char direction,int (*fonction_rec)(Tuile, char))
 
 }
 
-//fonction recursion qui demande quel dv est utilisé (utilisée dans enlever_zone)
-Res_recursion recursion_dv_specifie(Tuile t,char direction,char***dv_tab,int (*fonction_rec)(Tuile, char,char***)){
 
-    Res_recursion r = {-1, -1, -1, -1}; // resultat des appels recursifs de la fonction
-
-    int x = t.i;
-    int y = t.j;
-
-    // verification des voisins directs d'une direction d'une tuile
-
-    if(direction == 'C') {//Cas centre
-
-        if(continu(t.C, t.N))
-            r.res1 = fonction_rec(t, 'N',dv_tab);
-        if(continu(t.C, t.E))
-            r.res2 = fonction_rec(t, 'E',dv_tab);
-        if(continu(t.C, t.S))
-            r.res3 = fonction_rec(t, 'S',dv_tab);
-        if(continu(t.C, t.O))
-            r.res4 = fonction_rec(t, 'O',dv_tab);
-    }
-
-    else if(direction == 'N') {//Cas nord
-        if(continu(t.N, t.C))
-            r.res1 = fonction_rec(t, 'C',dv_tab);
-        if(case_existe_coordonnees(x-1, y)) {//on vérifie que la case existe vu que ça n'a pas été vérifié avant
-            Tuile casenord = plateau[x-1][y];
-            if(continu(t.N, casenord.S))
-                r.res2 = fonction_rec(casenord, 'S',dv_tab);//direction = direction inverse de la case voisine
-        }
-    }
-
-    else if(direction == 'E') {//cas est
-        if(continu(t.E, t.C))
-            r.res1 = fonction_rec(t, 'C',dv_tab);
-        if(case_existe_coordonnees(x, y+1)) {
-            Tuile caseest = plateau[x][y+1];
-            if(continu(t.E, caseest.O))
-                r.res2 = fonction_rec(caseest, 'O',dv_tab);
-        }
-    }
-
-    else if(direction == 'S') {//cas sud 
-        if(continu(t.S, t.C))
-            r.res1 = fonction_rec(t, 'C',dv_tab);
-        if(case_existe_coordonnees(x+1, y)) {
-            Tuile casesud = plateau[x+1][y];
-            if(continu(t.S, casesud.N))
-                r.res2 = fonction_rec(casesud, 'N',dv_tab);
-        }
-    }
-
-    else if(direction == 'O') {//cas ouest
-        if(continu(t.O, t.C))
-            r.res1 = fonction_rec(t, 'C',dv_tab);
-        if(case_existe_coordonnees(x, y-1)) {
-            Tuile caseouest = plateau[x][y-1];
-            if(continu(t.O, caseouest.E))
-                r.res2 = fonction_rec(caseouest, 'E',dv_tab);
-        }
-    }
-
-    return r;
-
-}
-
-
-//variables globales à actions_fonctionnement pour ne pas avoir à les mettre en paramètre et donc refaire une fonction recursion à chaque fois
+//variables globales à actions_fonctionnement pour ne pas avoir à les mettre en paramètre et donc avoir à refaire une fonction recursion à chaque fois
 
 //utilisé dans meme_zone : tuile.direction2
 char* autre_direction;
 //utilisé dans compter_meeples_zone, nb_meeples[2]={0}
 int nb_meeples[2];
 
-//renvoie 1 si on trouve un meeple, 0 sinon
-int verifier_meeple(Tuile t, char direction) {
-    initialiser_dv();
-    int res=verifier_meeple_rec(t,direction);
-    liberer_dv();
-    return res;
-}
+
+
 
 int verifier_meeple_rec(Tuile t, char direction){
     Res_recursion resultats;     // resultat des appels recursifs de la fonction
@@ -593,7 +510,7 @@ int verifier_meeple_rec(Tuile t, char direction){
 
     // conditions d'arrêt
 
-    if(!case_existe_coordonnees(x,y)){ return 0;}//si case n'existe pas, on arrête
+    if(!case_existe(x,y)){ return 0;}//si case n'existe pas, on arrête
     if(direction_deja_visitee(dv,x,y,direction)){return 0;}//si direction déjà visitée
     if (t.meeple.emplacement == direction) { return 1; }    // s'il y a un meeple, retourner 1
     
@@ -607,16 +524,16 @@ int verifier_meeple_rec(Tuile t, char direction){
     return (resultats.res1 == 1 || resultats.res2 == 1 || resultats.res3 == 1 || resultats.res4 == 1);     
 }
 
-
-
-
-//renvoie 1 si la zone est complète, 0 sinon, (renvoie automatiquement 0 pour pré et village)
-int verifier_zone_complete(Tuile t, char direction) {
+//renvoie 1 si on trouve un meeple, 0 sinon
+int verifier_meeple(Tuile t, char direction) {
     initialiser_dv();
-    int res = verifier_zone_complete_rec(t,direction);
+    int res=verifier_meeple_rec(t,direction);
     liberer_dv();
     return res;
 }
+
+
+
 
 int verifier_zone_complete_rec(Tuile t, char direction) {
     Res_recursion resultats;     // resultat des appels recursifs de la fonction
@@ -629,17 +546,17 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
 
     //conditions d'arrêt pour tout paysage
 
-    if(!case_existe_coordonnees(x,y)){ return 0;}//si case n'existe pas, on arrête
+    if(!case_existe(x,y)){ return 0;}//si case n'existe pas, on arrête
     if(direction_deja_visitee(dv,x,y,direction)){return 1;}//si direction déjà visitée
     
 
     //cas d'une ABBAYE:
     if(*paysage=='A'){
         //s'il manque une case l'abbaye n'est pas complete
-        if(!(case_existe_coordonnees(x-1, y) && 
-            case_existe_coordonnees(x, y+1) &&
-            case_existe_coordonnees(x+1, y) && 
-            case_existe_coordonnees(x, y-1))){
+        if(!(case_existe(x-1, y) && 
+            case_existe(x, y+1) &&
+            case_existe(x+1, y) && 
+            case_existe(x, y-1))){
                 return 0;}
                 
         //si il manque une seule tuile dans les 8 autour, renvoyer 0
@@ -682,19 +599,15 @@ int verifier_zone_complete_rec(Tuile t, char direction) {
     return !(resultats.res1 == 0 || resultats.res2 == 0 || resultats.res3 == 0 || resultats.res4 == 0);
 }
 
-
-
-
-//utilisé dans verifier_zones_tuiles
-//renvoie 1 si direction1 et direction2 dont partie de la même zone, 0 sinon
-int meme_zone(Tuile t, char direction1,char direction2) {
+//renvoie 1 si la zone est complète, 0 sinon, (renvoie automatiquement 0 pour pré et village)
+int verifier_zone_complete(Tuile t, char direction) {
     initialiser_dv();
-    if(continu(direction1,direction2)) return 0; //si ils ne font pas partie du même type de paysage, on arrête immédiatement
-    autre_direction=obtenir_direction(&plateau[t.i][t.j],direction2);
-    int res = meme_zone_rec(t,direction1);
+    int res = verifier_zone_complete_rec(t,direction);
     liberer_dv();
     return res;
 }
+
+
 
 
 int meme_zone_rec(Tuile t, char direction1) {
@@ -706,7 +619,7 @@ int meme_zone_rec(Tuile t, char direction1) {
 
     //conditions d'arrêt
 
-    if(!case_existe_coordonnees(x,y)){ return 0;}//si case n'existe pas, on arrête
+    if(!case_existe(x,y)){ return 0;}//si case n'existe pas, on arrête
     if(direction_deja_visitee(dv,x,y,direction1)){return 0;}//si direction déjà visitée
     if(obtenir_direction(&plateau[x][y],direction1)==autre_direction){return 1;}//on a trouvé la même tuile, et la même direction
     
@@ -720,18 +633,19 @@ int meme_zone_rec(Tuile t, char direction1) {
     return ((resultats.res1 == 1) || (resultats.res2 == 1) || (resultats.res3 == 1) || (resultats.res4 == 1));
 }
 
-
-
-
-// retourne le nombre de points gagnes pour une zone
-int zone_points(Tuile t, char direction) {
-    //zone_points_rec appelle verifier_zone_complete qui apelle dv, donc on doit utiliser dv_dif
-    initialiser_dv_dif();
-    
-    int res=zone_points_rec(t,direction);
-    liberer_dv_dif();
+//utilisé dans verifier_zones_tuiles
+//renvoie 1 si direction1 et direction2 dont partie de la même zone, 0 sinon
+int meme_zone(Tuile t, char direction1,char direction2) {
+    initialiser_dv();
+    if(continu(direction1,direction2)) return 0; //si ils ne font pas partie du même type de paysage, on arrête immédiatement
+    autre_direction=obtenir_direction(&plateau[t.i][t.j],direction2);
+    int res = meme_zone_rec(t,direction1);
+    liberer_dv();
     return res;
 }
+
+
+
 
 int zone_points_rec(Tuile t, char direction) {
     int res = 0;//points de la case
@@ -755,7 +669,7 @@ int zone_points_rec(Tuile t, char direction) {
 
     //conditions d'arrêt pour tout paysage
 
-    if(!case_existe_coordonnees(x,y)){ return 0;}//si case n'existe pas, on arrête
+    if(!case_existe(x,y)){ return 0;}//si case n'existe pas, on arrête
     if(direction_deja_visitee(dv_dif,x,y,direction)){return 0;}//si direction déjà visitée
     //on pourrait ajouter (si tuile deja visitee), mais il se peut qu'il y ait un cas ultra spécifique auquel on ait pas pensé où ça ne marcherai pas du coup on ne préfère pas
 
@@ -764,7 +678,7 @@ int zone_points_rec(Tuile t, char direction) {
         int dir[3]={-1,0,1};
         for(int i=0;i<3;i++){
             for(int j=0;j<3;j++){
-                if (case_existe_coordonnees(x + dir[i], y + dir[j])) {
+                if (case_existe(x + dir[i], y + dir[j])) {
                     if(plateau[x+dir[i]][y+dir[j]].existe) {
                         res += 1;// on ajoutera +1 par tuile
                     }
@@ -808,7 +722,7 @@ int zone_points_rec(Tuile t, char direction) {
                 res += 3;
                 enlever_zone(t, 'C', dv_dif);
             }
-            if (case_existe_coordonnees(x - 1, y)){ // on vérifie que la case existe vu que ça n'a pas été vérifié avant
+            if (case_existe(x - 1, y)){ // on vérifie que la case existe vu que ça n'a pas été vérifié avant
                 Tuile casenord = plateau[x - 1][y];
                 if (continu('V', casenord.S) && !direction_deja_visitee(dv_dif, x - 1, y, 'S') && verifier_zone_complete(casenord, 'S')){
                     res += 3;
@@ -822,7 +736,7 @@ int zone_points_rec(Tuile t, char direction) {
                 res += 3;
                 enlever_zone(t, 'C', dv_dif);
             }
-            if (case_existe_coordonnees(x, y + 1)){
+            if (case_existe(x, y + 1)){
                 Tuile caseest = plateau[x][y + 1];
                 if (continu('V', caseest.O) && !direction_deja_visitee(dv_dif, x, y + 1, 'O') && verifier_zone_complete(caseest, 'O')){
                     res += 3;
@@ -836,7 +750,7 @@ int zone_points_rec(Tuile t, char direction) {
                 res += 3;
                 enlever_zone(t, 'C', dv_dif);
             }
-            if (case_existe_coordonnees(x + 1, y)){
+            if (case_existe(x + 1, y)){
                 Tuile casesud = plateau[x + 1][y];
                 if (continu('V', casesud.N) && !direction_deja_visitee(dv_dif, x + 1, y, 'N') && verifier_zone_complete(casesud, 'N')){
                     res += 3;
@@ -850,7 +764,7 @@ int zone_points_rec(Tuile t, char direction) {
                 res += 3;
                 enlever_zone(t, 'C', dv_dif);
             }
-            if (case_existe_coordonnees(x, y - 1)){
+            if (case_existe(x, y - 1)){
                 Tuile caseouest = plateau[x][y - 1];
                 if (continu('V', caseouest.E) && !direction_deja_visitee(dv_dif, x, y - 1, 'E') && verifier_zone_complete(caseouest, 'E')){
                     res += 3;
@@ -894,21 +808,19 @@ int zone_points_rec(Tuile t, char direction) {
     return res +(resultats.res1 + resultats.res2 + resultats.res3 + resultats.res4);   
 }
 
-
-
-
-// retourne un tableau contenant le nombre de meeples appartenant a chaque joueur dans une zone
-//tab[0]: nb meeples j1, tab[1]: nb meeples j2
-int* compter_meeples_zone(Tuile t, char direction) {
-    nb_meeples[0]=nb_meeples[1]=0;//tableau de meeples
-
-    initialiser_dv();
-    compter_meeples_zone_rec(t, direction);
-    liberer_dv();
-    return nb_meeples;
+// retourne le nombre de points gagnes pour une zone
+int zone_points(Tuile t, char direction) {
+    //zone_points_rec appelle verifier_zone_complete qui apelle dv, donc on doit utiliser dv_dif
+    initialiser_dv_dif();
+    
+    int res=zone_points_rec(t,direction);
+    liberer_dv_dif();
+    return res;
 }
 
-// comptage des meeples dans une zone, en profite pour retirer les meeples au passage
+
+
+
 int compter_meeples_zone_rec(Tuile t, char direction) {
 
     // indice de la tuile actuelle
@@ -917,7 +829,7 @@ int compter_meeples_zone_rec(Tuile t, char direction) {
 
     // conditions d'arrêt
 
-    if(!case_existe_coordonnees(x,y)){ return 0;}//si case n'existe pas, on arrête
+    if(!case_existe(x,y)){ return 0;}//si case n'existe pas, on arrête
     if(direction_deja_visitee(dv,x,y,direction)){return 0;}//si direction déjà visitée
 
     //si il y a un meeple sur cette zone de la tuile, on ajoute +1 au joueur correspondant, et on l'enlève
@@ -938,21 +850,84 @@ int compter_meeples_zone_rec(Tuile t, char direction) {
     return 0;//fin de la recherche
 }
     
+// retourne un tableau contenant le nombre de meeples appartenant a chaque joueur dans une zone, en profite pour retirer les meeples au passage
+//tab[0]: nb meeples j1, tab[1]: nb meeples j2
+int* compter_meeples_zone(Tuile t, char direction) {
+    nb_meeples[0]=nb_meeples[1]=0;//tableau de meeples
+
+    initialiser_dv();
+    compter_meeples_zone_rec(t, direction);
+    liberer_dv();
+    return nb_meeples;
+}
+
 
 //marque de manière récursive toutes les parties d'une zone comme visitées sur une liste de directions visitées
-int enlever_zone(Tuile t, char direction, char*** dv_tab){
+void enlever_zone(Tuile t, char direction, char*** dv_tab){
     // indice de la tuile actuelle
     int x = t.i;
     int y = t.j;
 
     // déjà visitée, arret 
-    if(direction_deja_visitee(dv_tab, x, y, direction)){return 0;}
+    if(direction_deja_visitee(dv_tab, x, y, direction)){return;}
 
     // ajouter la direction sur le dv
     ajouter_direction_dv(dv_tab, x, y, direction);
-    recursion_dv_specifie(t,direction,dv_tab,enlever_zone);
 
-    return 0;
+    //parcours des voisins, on n'utilise pas recursion() parce que enlever zone a un paramètre en plus
+    
+    if(direction == 'C') {//Cas centre
+        if(continu(t.C, t.N))
+            enlever_zone(t, 'N',dv_tab);
+        if(continu(t.C, t.E))
+            enlever_zone(t, 'E',dv_tab);
+        if(continu(t.C, t.S))
+            enlever_zone(t, 'S',dv_tab);
+        if(continu(t.C, t.O))
+            enlever_zone(t, 'O',dv_tab);
+    }
+
+    else if(direction == 'N') {//Cas nord
+        if(continu(t.N, t.C))
+            enlever_zone(t, 'C',dv_tab);
+        if(case_existe(x-1, y)) {//on vérifie que la case existe vu que ça n'a pas été vérifié avant
+            Tuile casenord = plateau[x-1][y];
+            if(continu(t.N, casenord.S))
+                enlever_zone(casenord, 'S',dv_tab);//direction = direction inverse de la case voisine
+        }
+    }
+
+    else if(direction == 'E') {//cas est
+        if(continu(t.E, t.C))
+            enlever_zone(t, 'C',dv_tab);
+        if(case_existe(x, y+1)) {
+            Tuile caseest = plateau[x][y+1];
+            if(continu(t.E, caseest.O))
+                enlever_zone(caseest, 'O',dv_tab);
+        }
+    }
+
+    else if(direction == 'S') {//cas sud 
+        if(continu(t.S, t.C))
+            enlever_zone(t, 'C',dv_tab);
+        if(case_existe(x+1, y)) {
+            Tuile casesud = plateau[x+1][y];
+            if(continu(t.S, casesud.N))
+                enlever_zone(casesud, 'N',dv_tab);
+        }
+    }
+
+    else if(direction == 'O') {//cas ouest
+        if(continu(t.O, t.C))
+            enlever_zone(t, 'C',dv_tab);
+        if(case_existe(x, y-1)) {
+            Tuile caseouest = plateau[x][y-1];
+            if(continu(t.O, caseouest.E))
+                enlever_zone(caseouest, 'E',dv_tab);
+        }
+    }
+
+    return;
 }
 
 

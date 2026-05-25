@@ -5,9 +5,9 @@
 #include "actions_fonctionnement.h"
 #include "actions_principales.h"
 #include "interface.h"
+#include <stdio.h>
 
-
-/* -------------------- DECLARATION DES VARIABLES GLOABLES -------------------- */
+/* -------------------- DECLARATION DES VARIABLES GLOBALES -------------------- */
 /* ---------------------------------------------------------------------------- */
 
 // Variables globales déclarées dans le fichier "elements_jeu.h" 
@@ -16,39 +16,16 @@ Joueur joueur_1;
 Joueur joueur_2;
 Joueur* joueur_actif;
 
-
-/* ------------------------- DEROULEMENT DE LA PARTIE ------------------------- */
+/* --------------------------- FONCTIONS UTILITAIRES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
-void initialiser() {
-    char *ftuiles = "./../data/tuiles_base_simplifiees.csv";
-
-    //initialisation de la pioche
-    charger_fichier_csv(ftuiles);      // chargement du fichier tuiles.csv
-
-    // initialisation du plateau
-    initialiser_plateau();
-
-    // initialisation des 2 joueurs
-    printf("--> Joueur 1 : \n");
-    initialiser_joueur(&joueur_1);
-
-    printf("--> Joueur 2 : \n");
-    initialiser_joueur(&joueur_2);
-}
-
-#include <stdio.h>
-
-int lire_int()
-{
+int lire_int(){
     int x;
     int resultat;
 
-    while (1)//boucle infinie jusqua ce que entree valide
-    {
+    while (1){//boucle infinie jusqua ce que entree valide
         resultat = scanf("%d", &x);
-        if (resultat == 1)
-        {
+        if (resultat == 1){
             while (getchar() != '\n'); // vider le buffer
             return x;
         }
@@ -57,22 +34,41 @@ int lire_int()
     }
 }
 
-char lire_char()
-{
+char lire_char(){
     char c;
     int resultat;
-    while (1)
-    {
+    while (1){
         resultat = scanf(" %c", &c);
         // espace avant %c = ignore espaces et '\n'
-        if (resultat == 1)
-        {
+        if (resultat == 1){
             while (getchar() != '\n'); // vider le reste
             return c;
         }
         printf("Veuillez entrer un caractère : ");
         while (getchar() != '\n');
     }
+}
+
+/* --------------------------- FONCTIONS SECONDAIRES --------------------------- */
+/* ---------------------------------------------------------------------------- */
+
+char choix_couleur(){
+    int couleur_invalide = 1, couleur_non_unique=1;
+    char couleur;
+    
+    if(joueur_actif==&joueur_1) printf("--> Joueur 1 : \n");
+    if(joueur_actif==&joueur_2) printf("--> Joueur 2 : \n");
+
+    while (couleur_invalide || couleur_non_unique){
+        printf("Choisir une couleur (R(ouge), J(aune), V(ert), B(leu), N(oir)) : ");
+        couleur = lire_char();
+
+        couleur_invalide = !(couleur == 'R' || couleur == 'J' || couleur == 'V' || couleur == 'B' || couleur == 'N');
+        // si c'est le joueur_1 qui choisit on n'a pas besoin de comparer, par contre si c'est le joueur_2 on compare la couleur avec le joueur_1
+        couleur_non_unique = (joueur_actif == &joueur_2) ? (joueur_1.couleur == couleur) : 0;
+        if(couleur_invalide || couleur_non_unique) printf("Couleur non valide\n");
+    }
+    return couleur;
 }
 
 //s'il reste au moins une tuile, renvoie l'indice dans la pioche de cette tuile, sinon renvoie -1
@@ -84,6 +80,67 @@ int piocher_tuile(){
         return i;}
     }
     return -1;
+}
+
+//tourne une tuile dans le sens horaire
+void tourner_tuile(Tuile* t){
+    char temp;
+    temp=t->N;
+    t->N=t->O;
+    t->O=t->S;
+    t->S=t->E;
+    t->E=temp;
+}
+
+void attribuer_points(Tuile t,char emplacement,int meeples1,int meeples2, int points){
+    /*
+    Un joueur a plus de meeples : Il remporte la totalité des points
+    Les joueurs ont le même nombre de meeples : chaque joueur remporte la totalité des points
+    */
+        if(meeples1>0||meeples2>0){
+        if (meeples1 > meeples2)
+        {
+            joueur_1.score += points;
+            afficher_points(t,emplacement,points,1);
+        }
+        else if (meeples1 < meeples2)
+        {
+            joueur_2.score += points;
+            afficher_points(t,emplacement,points,2);
+        }
+        else
+        {
+            joueur_1.score += points;
+            joueur_2.score += points;
+            afficher_points(t,emplacement,points,0);
+        }
+    }
+}
+
+/* --------------------------- FONCTIONS PRINCIPALES --------------------------- */
+/* ---------------------------------------------------------------------------- */
+
+
+
+void initialiser() {
+    char *ftuiles = "./../data/tuiles_base_simplifiees.csv";
+
+    //initialisation de la pioche
+    charger_fichier_csv(ftuiles);      // chargement du fichier tuiles.csv
+
+    // initialisation du plateau
+    initialiser_plateau();
+
+    // initialisation des 2 joueurs
+    char couleur;
+    //Joueur 1
+    changer_joueur_actif();
+    couleur=choix_couleur();
+    initialiser_joueur(&joueur_1,couleur);
+    //Joueur 2
+    changer_joueur_actif();
+    couleur=choix_couleur();
+    initialiser_joueur(&joueur_2,couleur);
 }
 
 //place une tuile, la tourne ou repioche si besoin. si le joueur le souhaite, il peut finir la partie (renvoie une tuile avec existe==false)
@@ -220,16 +277,6 @@ int placer_meeple(Tuile* t){
     return 0;//on n'a pas placé de meeple
 }
 
-//tourne une tuile dans le sens horaire
-void tourner_tuile(Tuile* t){
-    char temp;
-    temp=t->N;
-    t->N=t->O;
-    t->O=t->S;
-    t->S=t->E;
-    t->E=temp;
-}
-
 //donne les points d'un tableau de zones completes
 void evaluer_zone(Tuile* t) {
     
@@ -241,46 +288,19 @@ void evaluer_zone(Tuile* t) {
             int* meeples=compter_meeples_zone(*t,directions[i]);
             int meeples_j1=meeples[0];
             int meeples_j2=meeples[1];
-            printf("%d %d\n",meeples_j1,meeples_j2);
             if(meeples_j1>0||meeples_j2>0){
-                
                 int points=zone_points(*t,directions[i]);
-                printf("%d pts",points);
                 attribuer_points(*t,directions[i],meeples[0],meeples[1],points);
             }
         }
     }
 }
 
-void attribuer_points(Tuile t,char emplacement,int meeples1,int meeples2, int points){
-    /*
-    Un joueur a plus de meeples : Il remporte la totalité des points
-    Les joueurs ont le même nombre de meeples : chaque joueur remporte la totalité des points
-    */
-        if(meeples1>0||meeples2>0){
-        if (meeples1 > meeples2)
-        {
-            joueur_1.score += points;
-            afficher_points(t,emplacement,points,1);
-        }
-        else if (meeples1 < meeples2)
-        {
-            joueur_2.score += points;
-            afficher_points(t,emplacement,points,2);
-        }
-        else
-        {
-            joueur_1.score += points;
-            joueur_2.score += points;
-            afficher_points(t,emplacement,points,0);
-        }
-    }
-}
-
-
 void evaluation_fin_partie(){
     //initialise un dv différent pour ne pas conflicter avec les fonctions
     initialiser_dv_final();
+    afficher_haut_interface(0,0);
+    printf("FIN DE PARTIE");
     char directions[] ={'N','E','S','O','C'};
     for(int x=0;x<tlplateau;x++){
         for(int y=0;y<tcplateau;y++){
@@ -292,7 +312,6 @@ void evaluation_fin_partie(){
                         char* paysage=obtenir_direction(t,directions[i]);
 
                         if(*paysage!=0&&!verifier_zone_complete(*t,directions[i])){
-                            printf("zone nn complete");
                             int* meeples=compter_meeples_zone(*t,directions[i]);
                             int meeples_j1=meeples[0];
                             int meeples_j2=meeples[1];
@@ -313,6 +332,7 @@ void evaluation_fin_partie(){
     }
 
     liberer_dv_final();
+    liberer_plateau();
     afficher_fin_de_partie();
     exit(0);
 }

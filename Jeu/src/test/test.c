@@ -1,19 +1,72 @@
 #include <stdio.h>
+#include <ctype.h>//toupper
 #include <stdlib.h>
-#include <stdbool.h>
 #include <string.h>
-#include <ctype.h>
-
 #include <assert.h>
+
+#include "actions_fonctionnement.h"
+#include "actions_principales.h"
+#include "lecture_csv.h"
+#include "interface.h"
+/*
+librairies inutiles :
+#include <stdbool.h>
+#include <ctype.h>
 #include <errno.h>
 #include <time.h> //pour srand
-
 #include "elements_jeu.h"
-#include "lecture_csv.h"
-#include "actions_principales.h"
-#include "actions_fonctionnement.h"
-#include "interface.h"
+*/
 
+// pour le plateau test
+void charger_fichier_csv_plateau(char* nom, Tuile*** p, int ligs, int cols) {
+    char row[50];  // une ligne dans le fichier
+    int col = 0;    // une colonne dans le fichier
+    char dir[5] = {0};  // pour stocker la première lettres de chaque paysage
+
+    FILE* f = fopen(nom, "r");
+    *p = (Tuile**)malloc(ligs * sizeof(Tuile*));
+    for (int i = 0; i < ligs; i++) {
+        (*p)[i] = (Tuile*)malloc(cols * sizeof(Tuile));
+    }
+
+    printf("Ouverture de : '%s'\n", nom);
+    if (f != NULL) {
+        for (int i = 0; i < ligs; i++) {
+            for (int k = 0; k < cols; k++) {
+                fgets(row, 50, f);      // recupere la ligne i du fichier csv
+                char* paysage = strtok(row, ", "); // les colonnes sont séparées par virgule
+                while(paysage){// parcours de la ligne mot par mot
+                    if(strstr(paysage, "village") != NULL){
+                        dir[col]='v';
+                    }
+                    else dir[col] = toupper(paysage[0]);      // lettre en majuscule
+                    paysage = strtok(NULL, ", ");
+                    col++;
+                }
+                // ajout de chaque direction dans la tuile (i, k) du plateau
+                (*p)[i][k].N = dir[0];
+                (*p)[i][k].E = dir[1];
+                (*p)[i][k].S = dir[2];
+                (*p)[i][k].O = dir[3];
+                (*p)[i][k].C = dir[4];
+
+                (*p)[i][k].i = i;   // position sur le plateau
+                (*p)[i][k].j = k;   // position sur le plateau
+                (*p)[i][k].existe = true;   // existe sur le plateau
+                (*p)[i][k].meeple.couleur = '\0';
+                (*p)[i][k].meeple.emplacement = '\0';
+                
+                col = 0;    // réinitialise l'indice de la colonne lors du passage à la ligne suivante
+                for (int j = 0; j < 5; j++) {   // réinitialisation du tableau des directions
+                    dir[j] = '\0';
+                }
+            }
+        }
+        fclose(f);
+    } else { printf("f == NULL \n"); }
+
+    
+}
 
 
 void test_chargement_fichier_plateau() {
@@ -149,11 +202,11 @@ void test_initialiser_plateau() {
 void test_initialiser_joueur() {//ne marche plus depuis la maj de la fonction initialiser_joueur (joueur_1.couleur == joueur_2.couleur ne marche avec joueur test)
     printf("----- TEST INITIALISATION JOUEUR ----- \n");
 
-    initialiser_joueur(&joueur_1);
+    initialiser_joueur(&joueur_1,'J');
     assert(joueur_1.score == 0);
     assert(joueur_1.reserve == 7);
     assert(joueur_1.couleur != ' ' && joueur_1.couleur != '\0');  // test ne fonctionne pas lorsque qu'on entre double shift
-    initialiser_joueur(&joueur_2);
+    initialiser_joueur(&joueur_2,'V');
     assert(joueur_2.score == 0);
     assert(joueur_2.reserve == 7);
     assert(joueur_2.couleur != ' ' && joueur_1.couleur != '\0');
@@ -252,7 +305,6 @@ void test_verifier_zone_complete() {
     char *filename = "./../data/plateaux_tests/plateau_test_3.csv";
     charger_fichier_csv_plateau(filename, &plateau, 2, 2);      // plateau test
     tlplateau = 2; tcplateau = 2;
-    afficher_plateau(0,0);
 
     // echec = zone incomplete => 0
     assert(verifier_zone_complete(plateau[1][0], 'C') == 0);
@@ -356,10 +408,8 @@ void test_ajout_retrait_meeple() {
     printf("----- TEST AJOUT RETRAIT MEEPLE ----- \n");
 
     // initialisation des 2 joueurs
-    printf("--> Joueur 1 : Jaune \n");
-    initialiser_joueur(&joueur_1);      // Jaune
-    printf("--> Joueur 2 : Vert \n");
-    initialiser_joueur(&joueur_2);      // Vert
+    initialiser_joueur(&joueur_1,'J');      // Jaune
+    initialiser_joueur(&joueur_2,'V');      // Vert
 
     assert(joueur_1.reserve == 7);
     assert(joueur_2.reserve == 7);
@@ -396,7 +446,6 @@ void test_zone_points() {
     char *filename1 = "./../data/plateaux_tests/plateau_test_3.csv";
     charger_fichier_csv_plateau(filename1, &plateau, 2, 2);      // plateau test
     tlplateau = 2; tcplateau = 2;
-    afficher_plateau(0,0);
 
     // pour plateau[0][1], payasge type ville, zone complete => res = 6
     assert(zone_points(plateau[0][1], 'O') == 6);
@@ -407,7 +456,6 @@ void test_zone_points() {
     char *filename2 = "./../data/plateaux_tests/plateau_test_2.csv";
     charger_fichier_csv_plateau(filename2, &plateau, 5, 5);      // plateau test
     tlplateau = 5; tcplateau = 5;
-    afficher_plateau(0,0);
 
     // pour plateau[0][4], payasge type abbaye, zone complete => res = 4
     assert(zone_points(plateau[0][4], 'C') == 4);
@@ -425,10 +473,8 @@ void test_nombre_de_meeples() {
     tlplateau = 2; tcplateau = 2;
 
     // initialisation des joueurs
-    printf("--> Joueur 1 (Jaune) : \n");
-    initialiser_joueur(&joueur_1);
-    printf("--> Joueur 2 (Vert) : \n");
-    initialiser_joueur(&joueur_2);
+    initialiser_joueur(&joueur_1,'J');
+    initialiser_joueur(&joueur_2,'V');
 
     // placement des meeples
     // zone 'Route'
@@ -465,20 +511,17 @@ void test_affichage_tuile(){
     t.meeple.couleur = '\0';
     t.meeple.emplacement = '\0';
     afficher_tuile(t);
-    tourner_tuile(&t);
-    afficher_tuile(t);
 }
 
 void test_debut_partie(){;
     system("clear");
     initialiser();
-    taille_terminal();
-    printf("%d %d\n",terminal_rows,terminal_cols);
     
     Tuile* t=&plateau[1][1];
     while(nb_tuiles_restantes&&t->existe){
         changer_joueur_actif();
         afficher_haut_interface(0,0);
+        printf("taille interface: %d %d\n",terminal_rows,terminal_cols);
         assert(t->existe);
         t=placer_tuile();
         placer_meeple(t);
@@ -492,19 +535,19 @@ void test_debut_partie(){;
 
 int main(void) {
     //srand(time(NULL));
-    //test_chargement_fichier_plateau();
-    //test_chargement_fichier_initialisation_pioche();
-    //test_initialiser_plateau();
-    //test_initialiser_joueur();//ne fonctionne plus vu qu'il rajoute un joueur_test alors que les fonctions se basent uniquement sur joueur_1 et joueur_2
-    //test_initialiser();
-    //test_continuite();
-    //test_etendre_plateau();
-    //test_verifier_meeple();
-    //test_verifier_zone_complete();
-    //test_verifier_zones_tuile();
-    //test_ajout_retrait_meeple();
-    //test_zone_points();
-    //test_affichage_tuile();
+    test_chargement_fichier_plateau();
+    test_chargement_fichier_initialisation_pioche();
+    test_initialiser_plateau();
+    test_initialiser_joueur();//ne fonctionne plus vu qu'il rajoute un joueur_test alors que les fonctions se basent uniquement sur joueur_1 et joueur_2
+    test_initialiser();
+    test_continuite();
+    test_etendre_plateau();
+    test_verifier_meeple();
+    test_verifier_zone_complete();
+    test_verifier_zones_tuile();
+    test_ajout_retrait_meeple();
+    test_zone_points();
+    test_affichage_tuile();
     test_debut_partie();
     return 0;
 }

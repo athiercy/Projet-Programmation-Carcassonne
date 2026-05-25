@@ -1,22 +1,26 @@
 ﻿#include <stdio.h>
-#include <stdlib.h> 
-#include <string.h>
+#include <string.h>//strlen
+#include <stdlib.h> //system
 
-#ifdef _WIN32
-    #include <windows.h> //nb colonnes et lignes sur windows
-#else 
-    #include <sys/ioctl.h>//linux
-    #include <unistd.h>//linux
-#endif
 
-#include "interface.h"
 #include "elements_jeu.h"
 #include "actions_fonctionnement.h"
-#include "actions_principales.h"
+
+/* --------------- DECLARATION DES VARIABLES GLOBALES ET MACROS --------------- */
+/* ---------------------------------------------------------------------------- */
+
+//OS
+#ifdef _WIN32
+    #include <windows.h> //nb colonnes et lignes sur windows
+#else //linux
+    #include <sys/ioctl.h>
+    #include <unistd.h>
+#endif
 
 //couleurs affichage
 #define DEFAUT "\033[0m"
 
+//couleurs texte
 #define NOIR  "\033[30m"
 #define ROUGE "\033[31m"
 #define JAUNE "\033[33m" 
@@ -24,7 +28,7 @@
 #define BLEU  "\033[34m" 
 #define VIOLET  "\033[35m" //noir affiché en violet
 
-
+//couleurs surligneur
 #define SURLIGNE_ROUGE  "\033[41m"
 #define SURLIGNE_JAUNE  "\033[43m"
 #define SURLIGNE_VERT   "\033[42m"
@@ -34,22 +38,33 @@
 
 int terminal_rows,terminal_cols;
 
-#include <stdio.h>
+/* --------------------------- FONCTIONS UTILITAIRES --------------------------- */
+/* ---------------------------------------------------------------------------- */
+
+void taille_terminal(){
+    /*
+    le code pour déterminer la taille des lignes et des colonnes est issu de stackoverflow
+    https://stackoverflow.com/questions/23369503/get-size-of-terminal-window-rows-columns
+    */
+    #ifdef _WIN32
+        CONSOLE_SCREEN_BUFFER_INFO csbi;
+        GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
+        terminal_cols = csbi.srWindow.Right - csbi.srWindow.Left + 1;
+        terminal_rows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+    #else 
+        struct winsize w;
+        ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+        terminal_cols=w.ws_col;
+        terminal_rows=w.ws_row;
+    #endif
+
+}
 
 int nb_chiffres(int n)
 {
     char buffer[4];
     sprintf(buffer, "%d", n);
     return strlen(buffer);
-}
-
-//sert à afficher une tuile de la pioche (ne marche pas pour un affichage plateau)
-void afficher_tuile(Tuile t){
-    printf("          _ _ _ \n");
-    printf("         |  %c  |\n",t.N);
-    afficher_texte_colore("TUILE -> ",0,joueur_actif->couleur);
-    printf("|%c %c %c|\n",t.O,t.C,t.E);
-    printf("         |_ %c _|\n",t.S);
 }
 
 //colorer le texte, options : 'R' 'J' 'V' 'B' 'N' (+ 'W' pour surligner en blanc/ecrire en noir), mettre 0 pour rien
@@ -84,7 +99,6 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
 }
 
 //affiche un charactère du tableau, coloré si besoin
-//dans le futur, si possible, colorer toutes les case d'une zone connectée avec la couleur du meeple présent
 void print_paysage(Tuile t,char direction){
     char paysage=*obtenir_direction(&t,direction);
     if(paysage=='\0'){printf(" ");}
@@ -101,10 +115,10 @@ void imprimer_espaces(int nb_espaces){
         printf(" ");
     }
 }
+
 //affiche le plateau à partir de la case x,y
 void afficher_plateau(int x,int y)
 {
-    taille_terminal();
     /*
     largeur tableau en char: 1 (n° ligne)+1 (|)+nb_colonnes_affichées*6(%c %c %c|)
     nb_colonnes_affichées=int(terminal_cols/6)-2
@@ -177,45 +191,7 @@ void afficher_plateau(int x,int y)
     }
 }
 
-void taille_terminal(){
-    /*
-    le code pour déterminer la taille des lignes et des colonnes est issu de stackoverflow
-    https://stackoverflow.com/questions/23369503/get-size-of-terminal-window-rows-columns
-    */
-    #ifdef _WIN32
-        CONSOLE_SCREEN_BUFFER_INFO csbi;
-        GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
-        terminal_cols = csbi.srWindow.Right - csbi.srWindow.Left + 1;
-        terminal_rows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
-    #else 
-        struct winsize w;
-        ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
-        terminal_cols=w.ws_col;
-        terminal_rows=w.ws_row;
-    #endif
-
-}
-
-
-//affiche le rapport d'analyse/aide dans le lecteur pdf par défaut
-void afficher_aide()
-{
-    const char *nom="../../documentation/rapport_danalyse/rapport_danalyse.pdf";
-
-    //selon l'os défini, change la commandeS
-    #ifdef _WIN32
-        char cmd[256];
-        sprintf(cmd, "start %s", nom); //stocke start [nom] dans cmd
-    #else
-        char cmd[256];
-        sprintf(cmd, "xdg-open %s", nom);
-    #endif
-        system(cmd);//envoie la bonne commande au système
-}
-
 void affichage_joueurs(){
-    taille_terminal();//peut etre supprimé mais pratique dans les tests
-
     //premiere ligne
     (joueur_actif==&joueur_1)?
         afficher_texte_colore("JOUEUR 1",0,joueur_1.couleur) :
@@ -258,10 +234,46 @@ void affichage_joueurs(){
     
 }
 
-//affiche les entrées possibles selon le tour
-//placer_tuile : 1
-//poser un meeple :2
-//emplacement meeple:3
+/* --------------------------- FONCTIONS PRINCIPALES --------------------------- */
+/* ---------------------------------------------------------------------------- */
+
+void afficher_haut_interface(int i,int j){
+    taille_terminal();
+    system("clear");
+    affichage_joueurs();
+    printf("Nombre de tuiles restantes : %d",nb_tuiles_restantes\n);
+    afficher_plateau(i,j);
+}
+
+//sert à afficher une tuile de la pioche (ne marche pas pour un affichage plateau)
+void afficher_tuile(Tuile t){
+    printf("          _ _ _ \n");
+    printf("         |  %c  |\n",t.N);
+    afficher_texte_colore("TUILE -> ",0,joueur_actif->couleur);
+    printf("|%c %c %c|\n",t.O,t.C,t.E);
+    printf("         |_ %c _|\n",t.S);
+}
+
+//affiche le rapport d'analyse/aide dans le lecteur pdf par défaut
+void afficher_aide()
+{
+    const char *nom="../../documentation/rapport_danalyse/rapport_danalyse.pdf";
+
+    //selon l'os défini, change la commandeS
+    #ifdef _WIN32
+        char cmd[256];
+        sprintf(cmd, "start %s", nom); //stocke start [nom] dans cmd
+    #else
+        char cmd[256];
+        sprintf(cmd, "xdg-open %s", nom);
+    #endif
+        system(cmd);//envoie la bonne commande au système
+}
+
+/*affiche les choix possibles selon le tour
+placer_tuile : 1
+poser un meeple :2
+emplacement meeple:3*/
 void afficher_choix(int i){
     if(i==1){
         printf("\nChoix spéciaux : nombres négatifs\n-1 pour tourner la tuile\n-2 pour repiocher\n-3 pour finir la partie\n-4 pour ouvrir l'aide\nEn cas d'erreur de coordonnées, rentrez -5\n");
@@ -376,12 +388,4 @@ void afficher_fin_de_partie(){
     if(joueur_1.score==joueur_2.score){
         printf("...Egalité?\n");
     }
-}
-
-void afficher_haut_interface(int i,int j){
-    printf(DEFAUT);
-    taille_terminal();
-    system("clear");
-    affichage_joueurs();
-    afficher_plateau(i,j);
 }
