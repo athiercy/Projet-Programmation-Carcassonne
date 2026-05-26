@@ -100,8 +100,8 @@ void afficher_texte_colore(char* texte,char couleur, char surligne)
     printf("%s%s%s%s", c, s, texte, DEFAUT);
 }
 
-//affiche un charactère du tableau, coloré s'il y a un meeple
-void print_paysage(Tuile t,char direction){
+//affiche un charactère d'une tuile, coloré s'il y a un meeple
+void afficher_paysage(Tuile t,char direction){
     char paysage=*obtenir_direction(&t,direction);
     if(paysage=='\0'){printf(" ");}
     else if(t.meeple.couleur=='\0'||t.meeple.emplacement!=direction){printf("%c",paysage);}
@@ -156,7 +156,7 @@ void afficher_plateau(int x,int y)
             Tuile t=plateau[x+i][y+j];
             //(t.existe) ? printf("  %c  |",t.N) : printf("     |"); 
             printf("  ");
-            print_paysage(t,'N');
+            afficher_paysage(t,'N');
             printf("  |");
         }
         printf("\n");
@@ -167,11 +167,11 @@ void afficher_plateau(int x,int y)
         for(int j=0;j<nb_colonnes_affichables&&y+j<tcplateau;j++){
             Tuile t=plateau[x+i][y+j];
             //(t.existe) ? printf("%c %c %c|",t.O,t.C,t.E) : printf("     |");
-            print_paysage(t,'O');
+            afficher_paysage(t,'O');
             printf(" ");
-            print_paysage(t,'C');
+            afficher_paysage(t,'C');
             printf(" ");
-            print_paysage(t,'E');
+            afficher_paysage(t,'E');
             printf("|");
         }
         printf("\n");
@@ -185,7 +185,7 @@ void afficher_plateau(int x,int y)
             if(!t.existe){printf("_ _ _|");}
             else{
             printf("_ ");
-            print_paysage(t,'S');
+            afficher_paysage(t,'S');
             printf(" _|");
             }
         }
@@ -243,7 +243,7 @@ void afficher_joueurs(){
 /* --------------------------- FONCTIONS PRINCIPALES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
-//initialise la taille du terminal, supprime tout le terminal précédent, afficher_joueurs, nb_tuiles_restantes, le plateau à partir de la case i j
+//initialise la taille du terminal, supprime tout ce qui a pu être affiché avant, afficher_joueurs, nb_tuiles_restantes, le plateau à partir de la case i j
 void afficher_haut_interface(int i,int j){
     taille_terminal();
     system("clear");
@@ -264,7 +264,7 @@ void afficher_tuile(Tuile t){
 //affiche les règles du jeu dans le lecteur pdf par défaut
 void afficher_aide()
 {
-    const char *nom="../../documentation/rapport_danalyse/rapport_danalyse.pdf";
+    const char *nom="../../README.md";
 
     //selon l'os défini, change la commandeS
     #ifdef _WIN32

@@ -160,13 +160,37 @@ void liberer_dv_final() {
     dv_final = NULL;
 }
 
+// ajoute une direction dans la liste des directions deja visitees
+void ajouter_direction_dv(char*** dv_tab, int x, int y, char direction){
+    switch(direction){
+        case 'N': dv_tab[x][y][0] = 'N'; break;
+        case 'E': dv_tab[x][y][1] = 'E'; break;
+        case 'S': dv_tab[x][y][2] = 'S'; break;
+        case 'O': dv_tab[x][y][3] = 'O'; break;
+        case 'C': dv_tab[x][y][4] = 'C'; break;
+    }
+}
+
+// vérifie si une direction est déjà visitée dans un dv
+int direction_deja_visitee(char*** dv_tab, int x, int y, char direction){
+    // dv[x][y][_] == '\0' => la direction de cette tuile n'a pas deja ete visitee
+    // N=0 E=1 S=2 O=3 C=4
+    switch(direction){
+        case 'N': return dv_tab[x][y][0] != '\0';
+        case 'E': return dv_tab[x][y][1] != '\0';
+        case 'S': return dv_tab[x][y][2] != '\0';
+        case 'O': return dv_tab[x][y][3] != '\0';
+        case 'C': return dv_tab[x][y][4] != '\0';
+    }
+    return 0;
+}
 
 /* ------------------ INITIALISATION & ACTIONS SUR GLOBALES ------------------ */
 /* ---------------------------------------------------------------------------- */
 
 //TUILES (+pioche & meeples)
 
-//place une tuile vide dans le plateau **p aux coordonnées i j
+//place une tuile vide dans le plateau p aux coordonnées i j
 void initialiser_tuile(Tuile **p,int i,int j){
     p[i][j].N = '\0';
     p[i][j].E = '\0';
@@ -319,36 +343,10 @@ void changer_joueur_actif(){
     }
 }
 
-//DV
-
-// ajoute une direction dans la liste des directions deja visitees
-void ajouter_direction_dv(char*** dv_tab, int x, int y, char direction){
-    switch(direction){
-        case 'N': dv_tab[x][y][0] = 'N'; break;
-        case 'E': dv_tab[x][y][1] = 'E'; break;
-        case 'S': dv_tab[x][y][2] = 'S'; break;
-        case 'O': dv_tab[x][y][3] = 'O'; break;
-        case 'C': dv_tab[x][y][4] = 'C'; break;
-    }
-}
-
 
 /* --------------------------- FONCTIONS UTILITAIRES --------------------------- */
 /* ---------------------------------------------------------------------------- */
 
-// vérifie si une direction est déjà visitée dans un dv
-int direction_deja_visitee(char*** dv_tab, int x, int y, char direction){
-    // dv[x][y][_] == '\0' => la direction de cette tuile n'a pas deja ete visitee
-    // N=0 E=1 S=2 O=3 C=4
-    switch(direction){
-        case 'N': return dv_tab[x][y][0] != '\0';
-        case 'E': return dv_tab[x][y][1] != '\0';
-        case 'S': return dv_tab[x][y][2] != '\0';
-        case 'O': return dv_tab[x][y][3] != '\0';
-        case 'C': return dv_tab[x][y][4] != '\0';
-    }
-    return 0;
-}
 
 // vérifie si une case existe sur le plateau
 int case_existe(int i, int j) {
@@ -385,6 +383,7 @@ int verifier_continuite(Tuile t) {
     int x = t.i;    // indice de la tuile a verifier
     int y = t.j;
     if(!case_existe(x,y)) return 0;
+    if(plateau[x][y].existe) return 0; //il y a déjà une tuile
     char pdirs[4]={0};
 
     // liste des des directions à regarder sur une des tuiles adjacentes
@@ -406,7 +405,7 @@ int verifier_continuite(Tuile t) {
         }
 
     }
-    if(nb_tuiles_adjacentes==0){
+    if(nb_tuiles_adjacentes==0){//s'il n'y a aucune tuile voisine
         return 0;
     }
     return 1;   // si tout c'est bien passe, alors la tuile a verifier suis la continuite de l'illustration
@@ -489,14 +488,6 @@ Res_recursion recursion(Tuile t,char direction,int (*fonction_rec)(Tuile, char))
     return r;
 
 }
-
-
-//variables globales à actions_fonctionnement pour ne pas avoir à les mettre en paramètre et donc avoir à refaire une fonction recursion à chaque fois
-
-//utilisé dans meme_zone : tuile.direction2
-char* autre_direction;
-//utilisé dans compter_meeples_zone, nb_meeples[2]={0}
-int nb_meeples[2];
 
 
 
@@ -770,7 +761,7 @@ int zone_points_rec(Tuile t, char direction) {
     return res +(resultats.res1 + resultats.res2 + resultats.res3 + resultats.res4);   
 }
 
-//ranvoie le nombre de points gagnes pour une zone
+//renvoie le nombre de points gagnes pour une zone
 int zone_points(Tuile t, char direction) {
     //zone_points_rec appelle verifier_zone_complete qui apelle dv, donc on doit utiliser dv_dif
     initialiser_dv_dif();
@@ -782,6 +773,9 @@ int zone_points(Tuile t, char direction) {
 
 
 
+
+//variable globale à actions_fonctionnement pour ne pas avoir à la mettre en paramètre et donc avoir à refaire une fonction recursion
+int nb_meeples[2]; //nb_meeples[0]=joueur1, nb[meeples[1]=joueur2
 
 int compter_meeples_zone_rec(Tuile t, char direction) {
 
@@ -820,6 +814,8 @@ int* compter_meeples_zone(Tuile t, char direction) {
     liberer_dv();
     return nb_meeples;
 }
+
+
 
 
 //marque de manière récursive toutes les parties d'une zone comme visitées sur une liste de directions visitées
@@ -888,6 +884,8 @@ void enlever_zone(Tuile t, char direction, char*** dv_tab){
 
     return;
 }
+
+
 
 
 //renvoie char tab[5] où chaque case est soit 0 soit le char d'une zone complète unique

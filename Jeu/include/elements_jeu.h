@@ -39,10 +39,9 @@ extern Tuile **plateau;      // un tableau 2D de tuiles
 extern int tlplateau;               // nombre de lignes sur le plateau
 extern int tcplateau;               // nombre de colonnes sur le plateau
 extern Tuile *pioche;        // un tableau 1D de tuiles
+extern int nb_tuiles_total,nb_tuiles_restantes;
 extern Joueur joueur_1;
 extern Joueur joueur_2;
 extern Joueur* joueur_actif;
-extern int nb_tuiles_total,nb_tuiles_restantes;
-
 
 #endif

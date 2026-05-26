@@ -148,7 +148,7 @@ void initialiser() {
     initialiser_joueur(&joueur_2,couleur);
 }
 
-//place une tuile, la tourne ou repioche si besoin. si le joueur le souhaite, il peut finir la partie (renvoie une tuile avec existe==false)
+//place une tuile, la tourne ou repioche si besoin. si le joueur le souhaite, il peut finir la partie (appelle evaluation_fin_partie(), met fin au programme)
 //si tout s'est bien passé, renvoie la tuile placée
 Tuile* placer_tuile(){
     bool tour_fini=0;int x=-1,y=-1;
@@ -172,10 +172,11 @@ Tuile* placer_tuile(){
         else if(choix==-3){//fin de partie
             printf("CHOIX : Fin de partie\n");
             evaluation_fin_partie(); //met fin au programme
-            return &pioche[i];
         }
         else if(choix==-2){//repiocher
             printf("CHOIX : Repiocher\n");
+            pioche[i].i=i;
+            pioche[i].j=-1;
             i=piocher_tuile();
             x=-1;y=-1;
         }
@@ -189,7 +190,7 @@ Tuile* placer_tuile(){
             if(x>=0&&y>=0){
                 pioche[i].i=x;
                 pioche[i].j=y;
-                if(verifier_continuite(pioche[i])&&plateau[x][y].existe==false){
+                if(verifier_continuite(pioche[i])){
 
                     ajouter_tuile_plateau(pioche[i],x,y);
                     retirer_tuile_pioche(i);

@@ -521,7 +521,6 @@ void test_debut_partie(){;
     while(nb_tuiles_restantes&&t->existe){
         changer_joueur_actif();
         afficher_haut_interface(0,0);
-        printf("taille interface: %d %d\n",terminal_rows,terminal_cols);
         assert(t->existe);
         t=placer_tuile();
         placer_meeple(t);
