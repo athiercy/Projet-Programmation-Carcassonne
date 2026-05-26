@@ -1,4 +1,4 @@
-﻿# Carcassonne
+# Carcassonne
 
 ## Crédits
 
@@ -18,7 +18,7 @@ et compilé avec
 
 et enfin lancé avec
 
-`…\Projet-Programmation-Carcassonne\Jeu\bin> ./jeu\_carcassonne`~
+`…\Projet-Programmation-Carcassonne\Jeu\bin> ./jeu_carcassonne`~
 
 ## Règles
 
@@ -32,24 +32,31 @@ La seule chose à décider avant de jouer, c'est quelle couleur vous allez chois
 Le premier tour se déroule de la manière suivante :
 le joueur actif est surligné, le joueur 1 commence à chaque fois. vous avez 7 meeples de base, représentés par des lettres sous votre nom
 les tuiles peuvent être placées sur un plateau, représenté de cette manière.
-\_|\_ 0 \_|\_ 1 \_|\_ 2 \_|
-_|     |     |     |
+
+```
+_|_ 0 _|_ 1 _|_ 2 _|
+ |     |     |     |
 0|     |     |     |
-\_|\_ \_ \_|\_ \_ \_|\_ \_ \_|
-_|     |  R  |     |
+_|_ _ _|_ _ _|_ _ _|
+ |     |  R  |     |
 1|     |P R V|     |
-\_|\_ \_ \_|\_ R \_|\_ \_ \_|
-_|     |     |     |
+_|_ _ _|_ R _|_ _ _|
+ |     |     |     |
 2|     |     |     |
-\_|\_ \_ \_|\_ \_ \_|\_ \_ \_|
+_|_ _ _|_ _ _|_ _ _|
+```
+
+
 une tuile de départ (toujours la même) est placé au centre du plateau.
 
 on va vous donner une tuile aléatoire, du type
 
-\_\_ \_ \_
+```
+ _ _ _
 |  P  |
-TUILE -> |P P V|
-|\_ V \_|
+|P P V|
+|_ V _|
+```
 elle a 5 emplacements (Nord, Sud, Est, Ouest, Centre) sur lesquels sont représentés de manière simpliste 6 types de paysage :
 v - village (on ne peut rien faire avec, sert juste à décorer)
 P - pré
@@ -79,16 +86,18 @@ si la zone est complète, c'est à dire :
 - Ville/Blason et route: tous les bouts sont encadrés
   exemple :
 
-\_|\_ 0 \_|\_ 1 \_|\_ 2 \_|
-_|     |  R  |     |
+```
+_|_ 0 _|_ 1 _|_ 2 _|
+ |     |  R  |     |
 0|     |R V V|     |-> là l'est de la ville n'est pas encadré, elle n'est pas complète
-\_|\_ \_ \_|\_ V \_|\_ \_ \_|
-_|     |  V  |     |
+_|_ _ _|_ V _|_ _ _|
+ |     |  V  |     |
 1|     |P R P|     |
-\_|\_ \_ \_|\_ V \_|\_ \_ \_|
-_|     |  V  |     |
+_|_ _ _|_ V _|_ _ _|
+ |     |  V  |     |
 2|     |P V P|     |->la ville est entourée d'autres paysages, elle est complète
-\_|\_ \_ \_|\_ P \_|\_ \_ \_|
+_|_ _ _|_ P _|_ _ _|
+```
 
 Donc si la zone est complète,et qu'elle a au moins un meeple elle rapporte des points :
 
